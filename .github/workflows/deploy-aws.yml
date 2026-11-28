@@ -51,7 +51,8 @@ jobs:
         run: |
           image_base="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY"
           image_uri="$image_base:${GITHUB_SHA}"
-          docker build --platform linux/amd64 \
+          # Publish a single manifest for the push-only ECR role.
+          docker build --platform linux/amd64 --provenance=false \
             --tag "$image_uri" \
             --tag "$image_base:latest" \
             .
