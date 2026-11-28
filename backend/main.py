@@ -8,7 +8,7 @@ sys.path.append(str(Path(__file__).parent / "src"))
 
 from fastapi import FastAPI, HTTPException, Body, Header
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from botocore.exceptions import ClientError
 import pandas as pd
 import numpy as np
@@ -29,7 +29,7 @@ from models import (
 )
 from intermediate_evaluation import generate_intermediate_evaluation
 from resident_council import generate_resident_council, generate_resident_interview
-from scenario_exploration import explore_scenarios
+from scenario_exploration import exploration_snapshot_path, explore_scenarios
 from simulation import generate_ai_commentary, simulate_simulation, simulate_year
 from utils import calculate_scenario_indicators, aggregate_blocks
 
@@ -317,7 +317,13 @@ def list_scenarios():
 
 @app.post("/scenario-exploration")
 def run_scenario_exploration(req: ScenarioExplorationRequest):
-    return _json_safe(explore_scenarios(req.mode, req.rcp_value))
+    snapshot = exploration_snapshot_path(req.mode, req.rcp_value)
+    try:
+        data = snapshot.read_bytes()
+    except FileNotFoundError:
+        # Source-only local runs can still explore before building the image.
+        return _json_safe(explore_scenarios(req.mode, req.rcp_value))
+    return Response(content=data, media_type="application/json")
 
 @app.get("/export/{scenario_name}")
 def export_scenario_data(scenario_name: str):

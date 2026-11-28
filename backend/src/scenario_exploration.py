@@ -1,12 +1,16 @@
 from __future__ import annotations
 
+import json
 from copy import deepcopy
 from functools import lru_cache
+from pathlib import Path
 from typing import Any, Dict, List
 
 from config import DEFAULT_PARAMS, POLICY_MANA_RULES, rcp_climate_params
 from simulation import calculate_budget_components, simulate_year
 
+
+SNAPSHOT_DIR = Path(__file__).resolve().parents[1] / "generated" / "scenario_exploration"
 
 POLICY_KEYS = (
     "planting_trees_amount",
@@ -286,11 +290,21 @@ def _pareto_ids(results: List[Dict[str, Any]]) -> set[int]:
     return pareto
 
 
+def _exploration_conditions(mode: str, rcp_value: float) -> tuple[str, float]:
+    safe_mode = mode if mode in MODE_KEYS else "team"
+    requested_rcp = float(rcp_value)
+    selected_rcp = min(rcp_climate_params, key=lambda value: abs(value - requested_rcp))
+    return safe_mode, selected_rcp
+
+
+def exploration_snapshot_path(mode: str, rcp_value: float) -> Path:
+    mode, rcp_value = _exploration_conditions(mode, rcp_value)
+    return SNAPSHOT_DIR / f"{mode}-{rcp_value}.json"
+
+
 @lru_cache(maxsize=12)
 def explore_scenarios(mode: str, rcp_value: float) -> Dict[str, Any]:
-    safe_mode = mode if mode in MODE_KEYS else "team"
-    available_rcps = list(rcp_climate_params.keys())
-    selected_rcp = min(available_rcps, key=lambda value: abs(float(value) - float(rcp_value)))
+    safe_mode, selected_rcp = _exploration_conditions(mode, rcp_value)
     params = DEFAULT_PARAMS.copy()
     params.update(rcp_climate_params[selected_rcp])
     packages = _packages_for_mode(safe_mode)
@@ -398,3 +412,19 @@ def explore_scenarios(mode: str, rcp_value: float) -> Dict[str, Any]:
         "policy_labels": POLICY_LABELS_JA,
         "packages": packages,
     }
+
+
+def generate_exploration_snapshots() -> None:
+    SNAPSHOT_DIR.mkdir(parents=True, exist_ok=True)
+    for mode in MODE_KEYS:
+        for rcp_value in rcp_climate_params:
+            result = explore_scenarios(mode, rcp_value)
+            path = exploration_snapshot_path(mode, rcp_value)
+            path.write_text(
+                json.dumps(result, ensure_ascii=False, allow_nan=False, separators=(",", ":")),
+                encoding="utf-8",
+            )
+
+
+if __name__ == "__main__":
+    generate_exploration_snapshots()
