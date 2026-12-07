@@ -2,6 +2,7 @@
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
 import { useTranslation } from '../../contexts/LanguageContext.jsx'
 import { CHART_KEYS, fmtY } from '../../data/indicators.js'
+import { getEnglishResidents } from '../../data/residentVoices.js'
 import s from './DetailPanel.module.css'
 
 const CLIMATE_INDICATOR_KEYS = new Set([
@@ -31,6 +32,7 @@ export default function DetailPanel({
   const { t, lang } = useTranslation()
   const [activeOutcomeKey, setActiveOutcomeKey] = useState('Flood Damage JPY')
   const [activeClimateKey, setActiveClimateKey] = useState('Temperature (°C)')
+  const [openEnglishVoice, setOpenEnglishVoice] = useState(null)
 
   const lowByYear = new Map((sensitivityHistories[1.9] ?? []).map(row => [row.year, row]))
   const highByYear = new Map((sensitivityHistories[8.5] ?? []).map(row => [row.year, row]))
@@ -79,7 +81,10 @@ export default function DetailPanel({
     )
   }
 
-  const residents = residentCouncil?.residents ?? []
+  const english = lang === 'en'
+  const residents = english ? getEnglishResidents(residentCouncil) : (residentCouncil?.residents ?? [])
+  const voicesLoading = !english && residentCouncilLoading
+  const voicesError = !english && residentCouncilError
   const latestRows = history.slice(-25)
   const periodSummary = {
     flood: latestRows.reduce((sum, row) => sum + (Number(row['Flood Damage JPY']) || 0), 0),
@@ -123,23 +128,26 @@ export default function DetailPanel({
         </div>
         <div className={s.snsList}>
           {history.length === 0 && <div className={s.empty}>{t('detail.sns.empty')}</div>}
-          {history.length > 0 && residentCouncilLoading && <div className={s.empty}>{t('detail.sns.loading')}</div>}
-          {history.length > 0 && !residentCouncilLoading && residentCouncilError && (
+          {history.length > 0 && voicesLoading && <div className={s.empty}>{t('detail.sns.loading')}</div>}
+          {history.length > 0 && !voicesLoading && voicesError && (
             <div className={s.empty}>{t('detail.sns.error')}</div>
           )}
-          {history.length > 0 && !residentCouncilLoading && !residentCouncilError && residents.length === 0 && (
+          {history.length > 0 && !voicesLoading && !voicesError && residents.length === 0 && (
             <div className={s.empty}>{t('detail.sns.empty')}</div>
           )}
-          {history.length > 0 && !residentCouncilLoading && !residentCouncilError && residents.map(resident => {
-            const detail = residentInterviews[resident.persona_key]
-            const loadingDetail = residentInterviewLoading[resident.persona_key]
+          {history.length > 0 && !voicesLoading && !voicesError && residents.map(resident => {
+            const voiceId = `${year}:${resident.persona_key}`
+            const detail = english
+              ? (openEnglishVoice === voiceId ? resident.detail : null)
+              : residentInterviews[resident.persona_key]
+            const loadingDetail = !english && residentInterviewLoading[resident.persona_key]
             return (
               <div key={resident.persona_key} className={s.snsPost}>
                 <span className={s.snsAvatar}>{resident.avatar}</span>
                 <div className={s.snsBody}>
                   <div className={s.snsUserRow}>
                     <div className={s.snsUser}>{resident.display_name} <span>{resident.handle}</span></div>
-                    <StarRating score={resident.score} lang={lang} />
+                    {resident.score != null && <StarRating score={resident.score} lang={lang} />}
                   </div>
                   <div className={s.snsText}>{resident.short_voice}</div>
                   <div className={s.snsMeta}>{resident.focus}</div>
@@ -148,7 +156,11 @@ export default function DetailPanel({
                     type="button"
                     className={s.detailButton}
                     disabled={loadingDetail}
-                    onClick={() => onRequestResidentInterview?.(resident.persona_key, resident.score)}
+                    aria-expanded={english ? Boolean(detail) : undefined}
+                    onClick={() => {
+                      if (english) setOpenEnglishVoice(current => current === voiceId ? null : voiceId)
+                      else onRequestResidentInterview?.(resident.persona_key, resident.score)
+                    }}
                   >
                     {loadingDetail ? t('detail.sns.detail_loading') : t('detail.sns.detail')}
                   </button>
@@ -158,10 +170,10 @@ export default function DetailPanel({
           })}
         </div>
         {latestRows.length > 0 && <div className={s.periodSummary}>
-          <strong>{year - 25}–{year - 1} 実績</strong>
-          <span>洪水被害額（25年累計）<b>{(periodSummary.flood / 100_000_000).toLocaleString(undefined, { maximumFractionDigits: 2 })} 億円</b></span>
-          <span>農作物生産高（25年平均）<b>{periodSummary.crop.toLocaleString(undefined, { maximumFractionDigits: 1 })} kg/ha</b></span>
-          <span>生態系（25年平均）<b>{periodSummary.ecosystem.toLocaleString(undefined, { maximumFractionDigits: 1 })} %</b></span>
+          <strong>{year - 25}–{year - 1} {lang === 'ja' ? '実績' : 'RESULTS'}</strong>
+          <span>{lang === 'ja' ? '洪水被害額（25年累計）' : 'Flood damage (25-year total)'}<b>{lang === 'ja' ? `${(periodSummary.flood / 100_000_000).toLocaleString(undefined, { maximumFractionDigits: 2 })} 億円` : `¥${Math.round(periodSummary.flood).toLocaleString('en-US')}`}</b></span>
+          <span>{lang === 'ja' ? '農作物生産高（25年平均）' : 'Crop production (25-year average)'}<b>{periodSummary.crop.toLocaleString(undefined, { maximumFractionDigits: 1 })} kg/ha</b></span>
+          <span>{lang === 'ja' ? '生態系（25年平均）' : 'Ecosystem (25-year average)'}<b>{periodSummary.ecosystem.toLocaleString(undefined, { maximumFractionDigits: 1 })} %</b></span>
         </div>}
       </div>
     </div>

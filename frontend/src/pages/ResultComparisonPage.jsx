@@ -3,24 +3,25 @@ import { useTranslation } from '../contexts/LanguageContext.jsx'
 import { buildYearSnapshots, round1 } from '../data/resultScores.js'
 import DecisionPathwayMap from './DecisionPathwayPage.jsx'
 import s from './ResultComparisonPage.module.css'
+import ResultTabs from '../components/ResultTabs/ResultTabs.jsx'
 
 const API = import.meta.env.VITE_API_BASE || '/api'
 const METRICS = [
-  { key: 'flood', label: '洪水被害', value: 'floodDamageJpy', unit: '25年累計', lowerIsBetter: true },
-  { key: 'crop', label: '農作物生産高', value: 'cropYield', unit: '25年平均', lowerIsBetter: false },
-  { key: 'eco', label: '生態系', value: 'ecosystemLevel', unit: '25年平均', lowerIsBetter: false },
+  { key: 'flood', labelJa: '洪水被害', labelEn: 'Flood Damage', value: 'floodDamageJpy', unitJa: '25年累計', unitEn: '25-year total', lowerIsBetter: true },
+  { key: 'crop', labelJa: '農作物生産高', labelEn: 'Crop Production', value: 'cropYield', unitJa: '25年平均', unitEn: '25-year average', lowerIsBetter: false },
+  { key: 'eco', labelJa: '生態系', labelEn: 'Ecosystem', value: 'ecosystemLevel', unitJa: '25年平均', unitEn: '25-year average', lowerIsBetter: false },
 ]
 function objectValue(value) {
   if (value && typeof value === 'object') return value
   try { return JSON.parse(String(value).replaceAll("'", '"')) } catch { return {} }
 }
-function displayValue(metric, value) {
+function displayValue(metric, value, lang) {
   const number = Number(value) || 0
-  return metric.key === 'flood' ? `${Math.round(number).toLocaleString()} 円` : round1(number).toLocaleString()
+  return metric.key === 'flood' ? (lang === 'ja' ? `${Math.round(number).toLocaleString()} 円` : `¥${Math.round(number).toLocaleString('en-US')}`) : round1(number).toLocaleString()
 }
 
-export default function ResultComparisonPage({ sim, onBack }) {
-  const { t } = useTranslation()
+export default function ResultComparisonPage({ sim, onSelectResultPage }) {
+  const { t, lang } = useTranslation()
   const { history = [], currentClimateHistory = [], policyHistory = [], userName, rcpValue } = sim.gameState
   const [sort, setSort] = useState({ key: 'flood', direction: 'asc' })
   const [groups, setGroups] = useState([])
@@ -28,7 +29,7 @@ export default function ResultComparisonPage({ sim, onBack }) {
   const [error, setError] = useState(false)
   const [selectedParticipant, setSelectedParticipant] = useState(null)
   const scenarioId = String(rcpValue)
-  const scenarioLabel = rcpValue === 'composite' ? '複合シナリオ' : `RCP${rcpValue}`
+  const scenarioLabel = rcpValue === 'composite' ? (lang === 'ja' ? '複合シナリオ' : 'Composite scenario') : `RCP${rcpValue}`
   const snapshots = useMemo(() => buildYearSnapshots(history, currentClimateHistory), [history, currentClimateHistory])
   const own = {
     name: userName || 'Guest',
@@ -75,15 +76,15 @@ export default function ResultComparisonPage({ sim, onBack }) {
     return sort.direction === 'asc' ? '↑' : '↓'
   }
 
-  return <div className={s.page}><div className={s.content}>
-    <div className={s.header}><div><div className={s.kicker}>RESULTS</div><h1>参加者結果</h1><p>{scenarioLabel}を選んだ参加者だけを対象に、2100年の3項目を一覧表示します。項目名で並び替え、参加者の行を押すと意思決定メトロマップを確認できます。</p></div><button className={s.backBtn} onClick={onBack}>{t('comparison.back')}</button></div>
+  return <div className={s.page}><ResultTabs active="comparison" onSelect={onSelectResultPage} /><div className={s.content}>
+    <div className={s.header}><div><div className={s.kicker}>RESULTS</div><h1>{lang === 'ja' ? '参加者結果' : 'Participant Results'}</h1><p>{lang === 'ja' ? `${scenarioLabel}を選んだ参加者だけを対象に、2100年の3項目を一覧表示します。項目名で並び替え、参加者の行を押すと意思決定メトロマップを確認できます。` : `This table shows the three 2100 outcomes for participants who selected ${scenarioLabel}. Sort by a metric or select a participant to view their decision pathway map.`}</p></div></div>
     {loading && <div className={s.notice}>{t('comparison.loading')}</div>}{error && <div className={s.notice}>{t('comparison.error')}</div>}
-    <div className={s.groupCard}><div className={s.sectionTitle}>2100年の結果</div><div className={s.participantTable}>
-      <div className={s.participantHeader}><span>参加者</span><span>順位</span>{METRICS.map(metric => <button key={metric.key} type="button" className={sort.key === metric.key ? s.sortActive : s.sortButton} onClick={() => changeSort(metric)}>{metric.label}<small>{metric.unit}</small><b>{sortMark(metric)}</b></button>)}</div>
-      {participants.map(row => <button type="button" className={`${s.participantRow} ${row.isPlayer ? s.player : ''}`} key={row.name} onClick={() => setSelectedParticipant(row)} aria-expanded={selectedParticipant?.name === row.name}><strong>{row.name} <small>（{row.rank}位）</small><em>メトロマップを見る</em></strong><span>{row.rank}位</span>{METRICS.map(metric => <span key={metric.key}>{displayValue(metric, row.metrics?.[metric.value])}</span>)}</button>)}
+    <div className={s.groupCard}><div className={s.sectionTitle}>{lang === 'ja' ? '2100年の結果' : 'Results in 2100'}</div><div className={s.participantTable}>
+      <div className={s.participantHeader}><span>{lang === 'ja' ? '参加者' : 'Participant'}</span><span>{lang === 'ja' ? '順位' : 'Rank'}</span>{METRICS.map(metric => <button key={metric.key} type="button" className={sort.key === metric.key ? s.sortActive : s.sortButton} onClick={() => changeSort(metric)}>{metric[lang === 'ja' ? 'labelJa' : 'labelEn']}<small>{metric[lang === 'ja' ? 'unitJa' : 'unitEn']}</small><b>{sortMark(metric)}</b></button>)}</div>
+      {participants.map(row => <button type="button" className={`${s.participantRow} ${row.isPlayer ? s.player : ''}`} key={row.name} onClick={() => setSelectedParticipant(row)} aria-expanded={selectedParticipant?.name === row.name}><strong>{row.name} <small>{lang === 'ja' ? `（${row.rank}位）` : `(#${row.rank})`}</small><em>{lang === 'ja' ? 'メトロマップを見る' : 'View pathway map'}</em></strong><span>{lang === 'ja' ? `${row.rank}位` : `#${row.rank}`}</span>{METRICS.map(metric => <span key={metric.key}>{displayValue(metric, row.metrics?.[metric.value], lang)}</span>)}</button>)}
     </div>
     {selectedParticipant && <section className={s.pathwayPanel} aria-live="polite">
-      <div className={s.pathwayPanelHeader}><div><div className={s.kicker}>SELECTED PARTICIPANT</div><h2>{selectedParticipant.name}さんの政策経路</h2></div><button type="button" onClick={() => setSelectedParticipant(null)}>閉じる</button></div>
+      <div className={s.pathwayPanelHeader}><div><div className={s.kicker}>SELECTED PARTICIPANT</div><h2>{lang === 'ja' ? `${selectedParticipant.name}さんの政策経路` : `${selectedParticipant.name}'s policy pathway`}</h2></div><button type="button" onClick={() => setSelectedParticipant(null)}>{lang === 'ja' ? '閉じる' : 'Close'}</button></div>
       <DecisionPathwayMap policyHistory={selectedParticipant.policyHistory} userName={selectedParticipant.name} />
     </section>}
     </div>

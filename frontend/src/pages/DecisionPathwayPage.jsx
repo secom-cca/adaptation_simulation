@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react'
 import { POLICY_MANA_RULES, POLICY_POINT_KEYS } from '../data/budget.js'
 import s from './DecisionPathwayPage.module.css'
+import { useTranslation } from '../contexts/LanguageContext.jsx'
 
 const POLICY_COLORS = {
   planting_trees_amount: '#2f7d62',
@@ -12,14 +13,14 @@ const POLICY_COLORS = {
 }
 
 const MAP = {
-  width: 1120,
-  height: 610,
+  width: 1320,
+  height: 228,
   labelX: 34,
-  lineStart: 300,
-  lineEnd: 990,
-  yearX: [300, 530, 760, 990],
-  firstLaneY: 206,
-  laneGap: 66,
+  lineStart: 340,
+  lineEnd: 1180,
+  yearX: [340, 620, 900, 1180],
+  firstLaneY: 58,
+  laneGap: 30,
 }
 
 function pointValue(entry, key) {
@@ -34,6 +35,7 @@ function periodLabel(entry, index) {
 }
 
 export default function DecisionPathwayMap({ policyHistory = [], userName = 'Guest' }) {
+  const { t, lang } = useTranslation()
   const turns = useMemo(() => Array.from({ length: 3 }, (_, index) => policyHistory[index] ?? null), [policyHistory])
   const turnTotals = useMemo(
     () => turns.map(entry => POLICY_POINT_KEYS.reduce((sum, key) => sum + pointValue(entry, key), 0)),
@@ -48,35 +50,24 @@ export default function DecisionPathwayMap({ policyHistory = [], userName = 'Gue
     <div className={s.embedded}>
         <section className={s.mapCard}>
           <div className={s.mapHeading}>
-            <div><span>DECISION PATHWAYS · 2026–2100</span><h2>{userName || 'Guest'}さんの意思決定メトロマップ</h2></div>
+            <div><span>{t('ending.pathway.eyebrow')}</span><h2>{t('ending.pathway.title').replace('{name}', userName || 'Guest')}</h2></div>
           </div>
-          <div className={s.mapScroller} tabIndex="0" aria-label="政策経路図。横方向にスクロールできます">
+          <div className={s.mapScroller} tabIndex="0" aria-label={lang === 'ja' ? '政策経路図。横方向にスクロールできます' : 'Policy pathway map. Scroll horizontally to view.'}>
             <svg className={s.map} viewBox={`0 0 ${MAP.width} ${MAP.height}`} role="img" aria-labelledby="pathway-title pathway-desc">
-              <title id="pathway-title">2026年から2100年までの政策投資メトロマップ</title>
-              <desc id="pathway-desc">6つの政策分野について、各期間の投資ポイントを路線の太さとして示しています。</desc>
+              <title id="pathway-title">{lang === 'ja' ? '2026年から2100年までの政策投資メトロマップ' : 'Policy investment pathway map, 2026–2100'}</title>
+              <desc id="pathway-desc">{lang === 'ja' ? '6つの政策分野について、各期間の投資ポイントを路線の太さとして示しています。' : 'Line thickness shows investment points for each period across six policy areas.'}</desc>
 
-              <text x={MAP.labelX} y="54" className={s.svgCaption}>政策分野 / 路線</text>
-              <text x="1102" y="54" textAnchor="end" className={s.svgCaption}>期間合計</text>
-              <line x1={MAP.lineStart} y1="76" x2={MAP.lineEnd} y2="76" className={s.timeline} />
+              <text x={MAP.labelX} y="28" className={s.svgCaption}>{t('ending.pathway.area')}</text>
+              <text x="1259" y="28" textAnchor="middle" className={s.svgCaption}>{t('ending.pathway.total')}</text>
 
-              {MAP.yearX.map((x, index) => {
-                const yearLabels = ['2026', '2051', '2076', '2100']
-                return (
-                  <g key={index}>
-                    <line x1={x} y1="76" x2={x} y2="570" className={s.turnGuide} />
-                    <circle cx={x} cy="76" r="8" className={s.timelineStation} />
-                    <text x={x} y="51" textAnchor="middle" className={s.yearLabel}>{yearLabels[index]}</text>
-                  </g>
-                )
-              })}
+              {MAP.yearX.map(x => <line key={x} x1={x} y1="41" x2={x} y2="216" className={s.turnGuide} />)}
 
               {turns.map((entry, index) => {
                 const x = (MAP.yearX[index] + MAP.yearX[index + 1]) / 2
                 return (
                   <g key={index}>
-                    <text x={x} y="108" textAnchor="middle" className={s.periodTitle}>{periodLabel(entry, index)}</text>
-                    <rect x={x - 54} y="118" width="108" height="34" rx="17" className={s.turnTotalPill} />
-                    <text x={x} y="140" textAnchor="middle" className={s.turnTotalText}>合計 {turnTotals[index]} pt</text>
+                    <text x={x} y="16" textAnchor="middle" className={s.periodTitle}>{periodLabel(entry, index)}</text>
+                    <text x={x} y="32" textAnchor="middle" className={s.turnTotalText}>{t('ending.pathway.periodTotal').replace('{n}', turnTotals[index])}</text>
                   </g>
                 )
               })}
@@ -88,10 +79,9 @@ export default function DecisionPathwayMap({ policyHistory = [], userName = 'Gue
                 return (
                   <g key={key}>
                     <line x1={MAP.lineStart} y1={y} x2={MAP.lineEnd} y2={y} className={s.routeBase} />
-                    <text x={MAP.labelX} y={y - 5} className={s.policyLabel}>{POLICY_MANA_RULES[key]?.labelJa || key}</text>
-                    <text x={MAP.labelX} y={y + 17} className={s.policyDescription}>{POLICY_MANA_RULES[key]?.summaryJa}</text>
-                    <rect x="1016" y={y - 18} width="86" height="36" rx="18" fill={color} className={s.policyTotalPill} />
-                    <text x="1059" y={y + 6} textAnchor="middle" className={s.policyTotalText}>{total} pt</text>
+                    <text x={MAP.labelX} y={y} dominantBaseline="central" className={s.policyLabel}>{POLICY_MANA_RULES[key]?.[lang === 'ja' ? 'labelJa' : 'labelEn'] || key}</text>
+                    <rect x="1216" y={y - 13} width="86" height="26" rx="13" fill={color} className={s.policyTotalPill} />
+                    <text x="1259" y={y + 6} textAnchor="middle" className={s.policyTotalText}>{total} pt</text>
 
                     {turns.map((entry, turnIndex) => {
                       const points = pointValue(entry, key)

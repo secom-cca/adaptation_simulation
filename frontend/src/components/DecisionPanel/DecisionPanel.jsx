@@ -117,7 +117,7 @@ export default function DecisionPanel({
               </div>
             </div>
             <button className={`${s.advanceBtn} ${cycle === 3 ? s.finalAdvanceBtn : ''}`} onClick={onAdvance} disabled={loading}>
-              {loading ? t('decision.loading') : (cycle === 3 ? '最終ターンを完了' : t('decision.advance'))}
+              {loading ? t('decision.loading') : (cycle === 3 ? (lang === 'ja' ? '最終ターンを完了' : 'Complete final turn') : t('decision.advance'))}
             </button>
           </div>
         </div>

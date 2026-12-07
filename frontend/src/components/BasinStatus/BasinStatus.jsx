@@ -3,13 +3,14 @@ import { useTranslation } from '../../contexts/LanguageContext.jsx'
 import { SCORE_BOUNDS } from '../../data/resultScores.js'
 import s from './BasinStatus.module.css'
 
-function formatPoints(value) {
+function formatPoints(value, lang = 'ja') {
   // MayFest 2026: user-facing budget unit is points, rounded to nearest integer for display.
-  return `${Math.round(Number(value) || 0)}ポイント`
+  return `${Math.round(Number(value) || 0)} ${lang === 'ja' ? 'ポイント' : 'pt'}`
 }
 
-function formatYen(value) {
+function formatYen(value, lang = 'ja') {
   const amount = Number(value) || 0
+  if (lang === 'en') return `¥${Math.round(amount).toLocaleString('en-US')}/year`
   if (amount >= 100_000_000) return `${(amount / 100_000_000).toFixed(1)}億円/年`
   if (amount >= 10_000) return `${Math.round(amount / 10_000).toLocaleString()}万円/年`
   return `${Math.round(amount).toLocaleString()}円/年`
@@ -96,7 +97,7 @@ export default function BasinStatus({ currentValues, history, budgetRow }) {
             <div key={ind.labelKey} className={`${s.card} ${s[tier]}`}>
               <span className={s.icon}>{ind.icon}</span>
               <div className={s.info}>
-                <div className={s.indLabel}>{ind.labelKey === 'basin.burden.label' ? '政策ポイント' : t(ind.labelKey)}</div>
+                <div className={s.indLabel}>{ind.labelKey === 'basin.burden.label' ? (lang === 'ja' ? '政策ポイント' : 'Policy points') : t(ind.labelKey)}</div>
                 <div className={s.status}>
                   <span className={s.statusLabel}>{t(key)}</span>
                   {trend && (
@@ -113,16 +114,16 @@ export default function BasinStatus({ currentValues, history, budgetRow }) {
         <div className={s.budgetNote}>
           <div className={s.budgetHero}>
             <span>{lang === 'ja' ? '使用可能ポイント' : 'Available points'}</span>
-            <strong>{`${formatPoints(budgetRow.availableBudgetPoints)} / 10`}</strong>
+            <strong>{`${formatPoints(budgetRow.availableBudgetPoints, lang)} / 10`}</strong>
           </div>
           <div className={s.budgetLine}>
             <span>{lang === 'ja' ? '前25年平均洪水被害' : 'Average annual flood damage over the previous 25 years'}</span>
-            <strong>{formatYen(budgetRow.appliedFloodDamage)}</strong>
+            <strong>{formatYen(budgetRow.appliedFloodDamage, lang)}</strong>
           </div>
           <div className={s.penaltyGrid}>
-            <div><span>{lang === 'ja' ? '人口減少' : 'Population decline'}</span><strong>{formatPoints(budgetRow.populationPenaltyMana)}</strong></div>
-            <div><span>{lang === 'ja' ? '洪水復旧' : 'Flood recovery'}</span><strong>{formatPoints(budgetRow.floodReduction)}</strong></div>
-            <div><span>{lang === 'ja' ? '移住後インフラ' : 'Post-relocation infrastructure'}</span><strong>{formatPoints(budgetRow.migrationReduction)}</strong></div>
+            <div><span>{lang === 'ja' ? '人口減少' : 'Population decline'}</span><strong>{formatPoints(budgetRow.populationPenaltyMana, lang)}</strong></div>
+            <div><span>{lang === 'ja' ? '洪水復旧' : 'Flood recovery'}</span><strong>{formatPoints(budgetRow.floodReduction, lang)}</strong></div>
+            <div><span>{lang === 'ja' ? '移住後インフラ' : 'Post-relocation infrastructure'}</span><strong>{formatPoints(budgetRow.migrationReduction, lang)}</strong></div>
           </div>
           <p className={s.budgetHint}>
             {lang === 'ja'

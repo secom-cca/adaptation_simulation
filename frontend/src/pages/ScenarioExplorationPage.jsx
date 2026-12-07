@@ -10,17 +10,30 @@ import {
   YAxis,
 } from 'recharts'
 import s from './ScenarioExplorationPage.module.css'
+import ResultTabs from '../components/ResultTabs/ResultTabs.jsx'
+import { useTranslation } from '../contexts/LanguageContext.jsx'
+import { POLICY_MANA_RULES } from '../data/budget.js'
+
+const PACKAGE_NAMES_EN = {
+  '投資なし': 'No investment', '自然基盤重視': 'Nature-based', '堤防・移転重視': 'Levees and relocation',
+  '分散型治水重視': 'Distributed flood control', '住宅移転重視': 'Relocation-first', '農業適応重視': 'Agricultural adaptation',
+  '森林再生重視': 'Forest restoration', '河川防御重視': 'River defenses', '治水均衡型': 'Balanced flood control', '総合均衡型': 'Overall balance',
+}
+const REPRESENTATIVE_LABELS_EN = {
+  balanced: 'Best overall balance', flood: 'Lowest flood damage', crop: 'Highest crop production', ecosystem: 'Highest ecosystem score', cost: 'Lowest public spending',
+}
 
 const API = import.meta.env.VITE_API_BASE || '/api'
 const CHART_METRICS = [
-  { key: 'flood_damage_jpy', label: '洪水被害（75年累計）', axisLabel: '洪水被害（億円）', scale: value => Number(value || 0) / 100_000_000, digits: 1 },
-  { key: 'crop_yield', label: '農作物生産高（75年平均）', axisLabel: '農作物生産高（kg/ha）', scale: value => Number(value || 0), digits: 0 },
-  { key: 'ecosystem_level', label: '生態系（75年平均）', axisLabel: '生態系（%）', scale: value => Number(value || 0), digits: 1 },
-  { key: 'public_cost_jpy', label: '公的出費（75年累計）', axisLabel: '公的出費（億円）', scale: value => Number(value || 0) / 100_000_000, digits: 1 },
+  { key: 'flood_damage_jpy', labelJa: '洪水被害（75年累計）', labelEn: 'Flood damage (75-year total)', axisJa: '洪水被害（億円）', axisEn: 'Flood damage (¥100M)', scale: value => Number(value || 0) / 100_000_000, digits: 1 },
+  { key: 'crop_yield', labelJa: '農作物生産高（75年平均）', labelEn: 'Crop production (75-year average)', axisJa: '農作物生産高（kg/ha）', axisEn: 'Crop production (kg/ha)', scale: value => Number(value || 0), digits: 0 },
+  { key: 'ecosystem_level', labelJa: '生態系（75年平均）', labelEn: 'Ecosystem (75-year average)', axisJa: '生態系（%）', axisEn: 'Ecosystem (%)', scale: value => Number(value || 0), digits: 1 },
+  { key: 'public_cost_jpy', labelJa: '公的出費（75年累計）', labelEn: 'Public spending (75-year total)', axisJa: '公的出費（億円）', axisEn: 'Public spending (¥100M)', scale: value => Number(value || 0) / 100_000_000, digits: 1 },
 ]
 
-function chartMetric(key) {
-  return CHART_METRICS.find(metric => metric.key === key) ?? CHART_METRICS[0]
+function chartMetric(key, lang) {
+  const metric = CHART_METRICS.find(item => item.key === key) ?? CHART_METRICS[0]
+  return { ...metric, label: metric[lang === 'ja' ? 'labelJa' : 'labelEn'], axisLabel: metric[lang === 'ja' ? 'axisJa' : 'axisEn'] }
 }
 
 function tickFormatter(metric) {
@@ -51,50 +64,51 @@ function playerOutcome(history = []) {
   }
 }
 
-function formatOku(value, digits = 1) {
-  return `${(Number(value || 0) / 100_000_000).toLocaleString(undefined, { maximumFractionDigits: digits })}億円`
+function formatOku(value, digits = 1, lang = 'ja') {
+  const amount = (Number(value || 0) / 100_000_000).toLocaleString(undefined, { maximumFractionDigits: digits })
+  return lang === 'ja' ? `${amount}億円` : `¥${Math.round(Number(value || 0)).toLocaleString('en-US')}`
 }
 
-function formatMetric(key, value) {
-  if (key === 'flood_damage_jpy' || key === 'public_cost_jpy') return formatOku(value)
+function formatMetric(key, value, lang = 'ja') {
+  if (key === 'flood_damage_jpy' || key === 'public_cost_jpy') return formatOku(value, 1, lang)
   if (key === 'crop_yield') return `${Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })} kg/ha`
   return `${Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 1 })}%`
 }
 
-function policyText(policy, labels = {}) {
+function policyText(policy, labels = {}, lang = 'ja') {
   const selected = Object.entries(policy.allocations ?? {})
     .filter(([, points]) => Number(points) > 0)
-    .map(([key, points]) => `${labels[key] ?? key} ${points}点`)
-  return selected.join(' / ') || '投資なし'
+    .map(([key, points]) => `${labels[key] ?? key} ${points} ${lang === 'ja' ? '点' : 'pt'}`)
+  return selected.join(' / ') || (lang === 'ja' ? '投資なし' : 'No investment')
 }
 
-function OutcomeRange({ title, metricKey, range, player }) {
+function OutcomeRange({ title, metricKey, range, player, lang }) {
   return (
     <article className={s.rangeCard}>
       <span>{title}</span>
-      <strong>{formatMetric(metricKey, range?.min)}〜{formatMetric(metricKey, range?.max)}</strong>
-      <small>あなたの結果：{formatMetric(metricKey, player)}</small>
+      <strong>{formatMetric(metricKey, range?.min, lang)}–{formatMetric(metricKey, range?.max, lang)}</strong>
+      <small>{lang === 'ja' ? 'あなたの結果：' : 'Your result: '}{formatMetric(metricKey, player, lang)}</small>
     </article>
   )
 }
 
-function ScenarioPath({ scenario, labels }) {
+function ScenarioPath({ scenario, labels, lang }) {
   if (!scenario) return null
   return (
     <div className={s.pathDetail}>
       <div className={s.pathMetrics}>
-        <span>洪水被害<strong>{formatOku(scenario.flood_damage_jpy)}</strong></span>
-        <span>農作物生産高<strong>{formatMetric('crop_yield', scenario.crop_yield)}</strong></span>
-        <span>生態系<strong>{formatMetric('ecosystem_level', scenario.ecosystem_level)}</strong></span>
-        <span>公的出費<strong>{formatOku(scenario.public_cost_jpy)}</strong></span>
+        <span>{lang === 'ja' ? '洪水被害' : 'Flood damage'}<strong>{formatOku(scenario.flood_damage_jpy, 1, lang)}</strong></span>
+        <span>{lang === 'ja' ? '農作物生産高' : 'Crop production'}<strong>{formatMetric('crop_yield', scenario.crop_yield, lang)}</strong></span>
+        <span>{lang === 'ja' ? '生態系' : 'Ecosystem'}<strong>{formatMetric('ecosystem_level', scenario.ecosystem_level, lang)}</strong></span>
+        <span>{lang === 'ja' ? '公的出費' : 'Public spending'}<strong>{formatOku(scenario.public_cost_jpy, 1, lang)}</strong></span>
       </div>
       <div className={s.turnList}>
         {(scenario.policies ?? []).map(policy => (
           <div className={s.turnRow} key={policy.turn}>
-            <strong>第{policy.turn}ターン</strong>
+            <strong>{lang === 'ja' ? `第${policy.turn}ターン` : `Turn ${policy.turn}`}</strong>
             <div>
-              <span>{policy.package_name}・予算{policy.budget}点</span>
-              <p>{policyText(policy, labels)}</p>
+              <span>{lang === 'ja' ? policy.package_name : (PACKAGE_NAMES_EN[policy.package_name] ?? policy.package_name)} · {lang === 'ja' ? `予算${policy.budget}点` : `Budget ${policy.budget} pt`}</span>
+              <p>{policyText(policy, labels, lang)}</p>
             </div>
           </div>
         ))}
@@ -103,22 +117,22 @@ function ScenarioPath({ scenario, labels }) {
   )
 }
 
-function ScatterTooltip({ active, payload }) {
+function ScatterTooltip({ active, payload, lang }) {
   if (!active || !payload?.length) return null
   const point = payload[0]?.payload ?? {}
   return (
     <div className={s.chartTooltip}>
-      <strong>{point.player ? 'あなたの結果' : `シナリオ #${point.id}`}</strong>
-      <span>洪水被害：{formatOku(point.flood_damage_jpy)}</span>
-      <span>農作物：{formatMetric('crop_yield', point.crop_yield)}</span>
-      <span>生態系：{formatMetric('ecosystem_level', point.ecosystem_level)}</span>
-      <span>公的出費：{formatOku(point.public_cost_jpy)}</span>
-      {point.pareto && <b>パレート解</b>}
+      <strong>{point.player ? (lang === 'ja' ? 'あなたの結果' : 'Your result') : `${lang === 'ja' ? 'シナリオ' : 'Scenario'} #${point.id}`}</strong>
+      <span>{lang === 'ja' ? '洪水被害：' : 'Flood damage: '}{formatOku(point.flood_damage_jpy, 1, lang)}</span>
+      <span>{lang === 'ja' ? '農作物：' : 'Crops: '}{formatMetric('crop_yield', point.crop_yield, lang)}</span>
+      <span>{lang === 'ja' ? '生態系：' : 'Ecosystem: '}{formatMetric('ecosystem_level', point.ecosystem_level, lang)}</span>
+      <span>{lang === 'ja' ? '公的出費：' : 'Public spending: '}{formatOku(point.public_cost_jpy, 1, lang)}</span>
+      {point.pareto && <b>{lang === 'ja' ? 'パレート解' : 'Pareto solution'}</b>}
     </div>
   )
 }
 
-function ThreeDOutcomeChart({ points, player, ranges }) {
+function ThreeDOutcomeChart({ points, player, ranges, lang }) {
   const [rotation, setRotation] = useState({ yaw: -0.55, pitch: 0.32 })
   const dragRef = useRef(null)
   const normalize = (key, value) => {
@@ -163,9 +177,9 @@ function ThreeDOutcomeChart({ points, player, ranges }) {
     .sort((a, b) => b.position.depth - a.position.depth)
   const playerPosition = projectPoint(player)
   const axisLabels = [
-    { text: '洪水被害', position: projectCoordinates([0.72, -0.5, -0.5]) },
-    { text: '農作物', position: projectCoordinates([-0.5, 0.72, -0.5]) },
-    { text: '生態系', position: projectCoordinates([-0.5, -0.5, 0.72]) },
+    { text: lang === 'ja' ? '洪水被害' : 'Flood damage', position: projectCoordinates([0.72, -0.5, -0.5]) },
+    { text: lang === 'ja' ? '農作物' : 'Crops', position: projectCoordinates([-0.5, 0.72, -0.5]) },
+    { text: lang === 'ja' ? '生態系' : 'Ecosystem', position: projectCoordinates([-0.5, -0.5, 0.72]) },
   ]
 
   const startDrag = event => {
@@ -189,14 +203,14 @@ function ThreeDOutcomeChart({ points, player, ranges }) {
   return (
     <div>
       <div className={s.threeDControls}>
-        <span>図をドラッグして回転できます</span>
-        <button type="button" onClick={() => setRotation({ yaw: -0.55, pitch: 0.32 })}>向きを戻す</button>
+        <span>{lang === 'ja' ? '図をドラッグして回転できます' : 'Drag the chart to rotate it'}</span>
+        <button type="button" onClick={() => setRotation({ yaw: -0.55, pitch: 0.32 })}>{lang === 'ja' ? '向きを戻す' : 'Reset view'}</button>
       </div>
       <div className={s.threeDWrap}>
       <svg
         viewBox="0 0 900 430"
         role="img"
-        aria-label="ドラッグして回転できる、洪水被害、農作物生産高、生態系の3次元散布図"
+        aria-label={lang === 'ja' ? 'ドラッグして回転できる、洪水被害、農作物生産高、生態系の3次元散布図' : 'Rotatable 3D scatter plot of flood damage, crop production, and ecosystem outcomes'}
         onPointerDown={startDrag}
         onPointerMove={moveDrag}
         onPointerUp={endDrag}
@@ -219,14 +233,14 @@ function ThreeDOutcomeChart({ points, player, ranges }) {
                 r={point.pareto ? 4 : 2.4}
                 className={point.pareto ? s.threeDParetoPoint : s.threeDPoint}
               >
-                <title>{`#${point.id}｜洪水 ${formatOku(point.flood_damage_jpy)}｜農作物 ${formatMetric('crop_yield', point.crop_yield)}｜生態系 ${formatMetric('ecosystem_level', point.ecosystem_level)}`}</title>
+                <title>{`#${point.id} | ${formatOku(point.flood_damage_jpy, 1, lang)} | ${formatMetric('crop_yield', point.crop_yield, lang)} | ${formatMetric('ecosystem_level', point.ecosystem_level, lang)}`}</title>
               </circle>
           ))}
           <polygon
             points={`${playerPosition.x},${playerPosition.y - 8} ${playerPosition.x + 7},${playerPosition.y} ${playerPosition.x},${playerPosition.y + 8} ${playerPosition.x - 7},${playerPosition.y}`}
             className={s.threeDPlayerPoint}
           >
-            <title>あなたの結果</title>
+            <title>{lang === 'ja' ? 'あなたの結果' : 'Your result'}</title>
           </polygon>
         </g>
       </svg>
@@ -235,7 +249,8 @@ function ThreeDOutcomeChart({ points, player, ranges }) {
   )
 }
 
-export default function ScenarioExplorationPage({ sim, onBack }) {
+export default function ScenarioExplorationPage({ sim, onSelectResultPage }) {
+  const { lang } = useTranslation()
   const { history = [], mode = 'team', rcpValue = 4.5 } = sim.gameState
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -244,6 +259,9 @@ export default function ScenarioExplorationPage({ sim, onBack }) {
   const [xMetricKey, setXMetricKey] = useState('flood_damage_jpy')
   const [yMetricKey, setYMetricKey] = useState('crop_yield')
   const player = useMemo(() => playerOutcome(history), [history])
+  const policyLabels = useMemo(() => lang === 'ja'
+    ? (data?.policy_labels ?? {})
+    : Object.fromEntries(Object.entries(POLICY_MANA_RULES).map(([key, rule]) => [key, rule.labelEn])), [data?.policy_labels, lang])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -267,17 +285,17 @@ export default function ScenarioExplorationPage({ sim, onBack }) {
         setSelectedId(String(result.pareto_scenarios?.[0]?.id ?? ''))
       })
       .catch(err => {
-        if (err.name !== 'AbortError') setError(err.message || '探索結果を取得できませんでした。')
+        if (err.name !== 'AbortError') setError(err.message || (lang === 'ja' ? '探索結果を取得できませんでした。' : 'Could not load exploration results.'))
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [mode, rcpValue])
+  }, [lang, mode, rcpValue])
 
   const selectedScenario = data?.pareto_scenarios?.find(item => String(item.id) === selectedId)
-  const xMetric = chartMetric(xMetricKey)
-  const yMetric = chartMetric(yMetricKey)
+  const xMetric = chartMetric(xMetricKey, lang)
+  const yMetric = chartMetric(yMetricKey, lang)
   const allChartRows = [...(data?.points ?? []), player]
   const scatterPoints = (data?.points ?? []).map(point => ({
     ...point,
@@ -300,43 +318,40 @@ export default function ScenarioExplorationPage({ sim, onBack }) {
 
   return (
     <main className={s.page}>
+      <ResultTabs active="scenario_exploration" onSelect={onSelectResultPage} />
       <div className={s.content}>
         <div className={s.headerRow}>
           <div>
             <span className={s.kicker}>SCENARIO EXPLORATION</span>
-            <h1>あり得た適応シナリオ</h1>
-            <p>3ターンの政策経路を総当たりし、2100年までに到達し得た結果の幅を示します。</p>
+            <h1>{lang === 'ja' ? 'あり得た適応シナリオ' : 'Possible Adaptation Scenarios'}</h1>
+            <p>{lang === 'ja' ? '3ターンの政策経路を総当たりし、2100年までに到達し得た結果の幅を示します。' : 'Explore combinations of three-turn policy pathways and the range of outcomes they could produce by 2100.'}</p>
           </div>
-          <button type="button" className={s.backButton} onClick={onBack}>最終結果へ戻る</button>
         </div>
 
-        {loading && <section className={s.stateCard}><div className={s.spinner} /><strong>シナリオを探索しています…</strong><span>初回は数秒かかります。</span></section>}
-        {!loading && error && <section className={s.stateCard}><strong>探索結果を読み込めませんでした</strong><span>{error}</span></section>}
+        {loading && <section className={s.stateCard}><div className={s.spinner} /><strong>{lang === 'ja' ? 'シナリオを探索しています…' : 'Exploring scenarios…'}</strong><span>{lang === 'ja' ? '初回は数秒かかります。' : 'The first load may take a few seconds.'}</span></section>}
+        {!loading && error && <section className={s.stateCard}><strong>{lang === 'ja' ? '探索結果を読み込めませんでした' : 'Could not load exploration results'}</strong><span>{error}</span></section>}
 
         {!loading && data && (
           <>
             <section className={s.methodCard}>
-              <strong>{data.package_count}種類の代表政策 × 3ターン：{data.scenario_count.toLocaleString()}経路を全探索</strong>
-              <p>各ターンの予算減少や政策上限も反映しています。点単位の全配分はチームモードで理論上約32億経路になるため、この画面では意味の異なる代表政策パッケージの全順列を比較しています。</p>
-              <span>RCP{data.rcp_value}・パレート解 {data.pareto_count}件</span>
+              <strong>{lang === 'ja' ? `${data.package_count}種類の代表政策 × 3ターン：${data.scenario_count.toLocaleString()}経路を全探索` : `${data.package_count} representative policies × 3 turns: ${data.scenario_count.toLocaleString()} pathways explored`}</strong>
+              <p>{lang === 'ja' ? '各ターンの予算減少や政策上限も反映しています。点単位の全配分はチームモードで理論上約32億経路になるため、この画面では意味の異なる代表政策パッケージの全順列を比較しています。' : 'The search accounts for declining budgets and policy limits in each turn. Because point-by-point allocations would create roughly 3.2 billion pathways in team mode, this view compares every sequence of distinct representative policy packages.'}</p>
+              <span>RCP{data.rcp_value} · {lang === 'ja' ? `パレート解 ${data.pareto_count}件` : `${data.pareto_count} Pareto solutions`}</span>
             </section>
 
             <section className={s.rangeGrid}>
-              <OutcomeRange title="洪水被害（75年累計）" metricKey="flood_damage_jpy" range={data.ranges.flood_damage_jpy} player={player.flood_damage_jpy} />
-              <OutcomeRange title="農作物生産高（75年平均）" metricKey="crop_yield" range={data.ranges.crop_yield} player={player.crop_yield} />
-              <OutcomeRange title="生態系（75年平均）" metricKey="ecosystem_level" range={data.ranges.ecosystem_level} player={player.ecosystem_level} />
-              <OutcomeRange title="公的出費（75年累計）" metricKey="public_cost_jpy" range={data.ranges.public_cost_jpy} player={player.public_cost_jpy} />
+              {CHART_METRICS.map(metric => <OutcomeRange key={metric.key} title={metric[lang === 'ja' ? 'labelJa' : 'labelEn']} metricKey={metric.key} range={data.ranges[metric.key]} player={player[metric.key]} lang={lang} />)}
             </section>
 
             <section className={s.chartCard}>
               <div className={s.sectionHeading}>
-                <div><span>全探索の分布</span><h2>{xMetric.label}と{yMetric.label}のトレードオフ</h2></div>
-                <div className={s.legend}><span><i className={s.normalDot} />探索経路</span><span><i className={s.paretoDot} />パレート解</span><span><i className={s.playerDot} />あなた</span></div>
+                <div><span>{lang === 'ja' ? '全探索の分布' : 'ALL PATHWAYS'}</span><h2>{lang === 'ja' ? `${xMetric.label}と${yMetric.label}のトレードオフ` : `${xMetric.label} vs. ${yMetric.label}`}</h2></div>
+                <div className={s.legend}><span><i className={s.normalDot} />{lang === 'ja' ? '探索経路' : 'Pathways'}</span><span><i className={s.paretoDot} />{lang === 'ja' ? 'パレート解' : 'Pareto solutions'}</span><span><i className={s.playerDot} />{lang === 'ja' ? 'あなた' : 'You'}</span></div>
               </div>
               <div className={s.axisControls}>
-                <label>横軸<select value={xMetricKey} onChange={event => changeXMetric(event.target.value)}>{CHART_METRICS.map(metric => <option key={metric.key} value={metric.key}>{metric.label}</option>)}</select></label>
-                <button type="button" onClick={() => { setXMetricKey(yMetricKey); setYMetricKey(xMetricKey) }} aria-label="横軸と縦軸を入れ替える">⇄</button>
-                <label>縦軸<select value={yMetricKey} onChange={event => changeYMetric(event.target.value)}>{CHART_METRICS.map(metric => <option key={metric.key} value={metric.key}>{metric.label}</option>)}</select></label>
+                <label>{lang === 'ja' ? '横軸' : 'X axis'}<select value={xMetricKey} onChange={event => changeXMetric(event.target.value)}>{CHART_METRICS.map(metric => <option key={metric.key} value={metric.key}>{metric[lang === 'ja' ? 'labelJa' : 'labelEn']}</option>)}</select></label>
+                <button type="button" onClick={() => { setXMetricKey(yMetricKey); setYMetricKey(xMetricKey) }} aria-label={lang === 'ja' ? '横軸と縦軸を入れ替える' : 'Swap the X and Y axes'}>⇄</button>
+                <label>{lang === 'ja' ? '縦軸' : 'Y axis'}<select value={yMetricKey} onChange={event => changeYMetric(event.target.value)}>{CHART_METRICS.map(metric => <option key={metric.key} value={metric.key}>{metric[lang === 'ja' ? 'labelJa' : 'labelEn']}</option>)}</select></label>
               </div>
               <div className={s.chartWrap}>
                 <ResponsiveContainer width="100%" height="100%">
@@ -344,7 +359,7 @@ export default function ScenarioExplorationPage({ sim, onBack }) {
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(60,80,95,.14)" />
                     <XAxis type="number" dataKey="x" name={xMetric.label} domain={xDomain} tickFormatter={tickFormatter(xMetric)} tick={{ fontSize: 11 }} label={{ value: xMetric.axisLabel, position: 'insideBottom', offset: -30 }} />
                     <YAxis type="number" dataKey="y" name={yMetric.label} domain={yDomain} tickFormatter={tickFormatter(yMetric)} width={82} tick={{ fontSize: 11 }} label={{ value: yMetric.axisLabel, angle: -90, position: 'insideLeft', offset: -28 }} />
-                    <Tooltip content={<ScatterTooltip />} />
+                    <Tooltip content={<ScatterTooltip lang={lang} />} />
                     <Scatter data={scatterPoints}>
                       {scatterPoints.map(point => <Cell key={point.id} fill={point.pareto ? '#4a8c5c' : 'rgba(61,107,143,.35)'} />)}
                     </Scatter>
@@ -352,25 +367,25 @@ export default function ScenarioExplorationPage({ sim, onBack }) {
                   </ScatterChart>
                 </ResponsiveContainer>
               </div>
-              <p className={s.chartNote}>軸の単位はタイトルにまとめ、探索結果とあなたの結果を含む範囲から目盛りを計算しています。</p>
+              <p className={s.chartNote}>{lang === 'ja' ? '軸の単位はタイトルにまとめ、探索結果とあなたの結果を含む範囲から目盛りを計算しています。' : 'Axis units appear in the titles; scales include both the explored pathways and your result.'}</p>
             </section>
 
             <section className={s.chartCard}>
               <div className={s.sectionHeading}>
-                <div><span>3D OUTCOMES</span><h2>洪水被害 × 農作物生産高 × 生態系</h2></div>
-                <div className={s.legend}><span><i className={s.normalDot} />探索経路</span><span><i className={s.paretoDot} />パレート解</span><span><i className={s.playerDot} />あなた</span></div>
+                <div><span>3D OUTCOMES</span><h2>{lang === 'ja' ? '洪水被害 × 農作物生産高 × 生態系' : 'Flood Damage × Crop Production × Ecosystem'}</h2></div>
+                <div className={s.legend}><span><i className={s.normalDot} />{lang === 'ja' ? '探索経路' : 'Pathways'}</span><span><i className={s.paretoDot} />{lang === 'ja' ? 'パレート解' : 'Pareto solutions'}</span><span><i className={s.playerDot} />{lang === 'ja' ? 'あなた' : 'You'}</span></div>
               </div>
-              <ThreeDOutcomeChart points={data.points} player={player} ranges={data.ranges} />
-              <p className={s.chartNote}>公的出費を除く3指標を、正規化した3D空間から投影しています。右ほど洪水被害が大きく、上ほど農作物生産高、右上方向の奥行きほど生態系が高い結果です。</p>
+              <ThreeDOutcomeChart points={data.points} player={player} ranges={data.ranges} lang={lang} />
+              <p className={s.chartNote}>{lang === 'ja' ? '公的出費を除く3指標を、正規化した3D空間から投影しています。右ほど洪水被害が大きく、上ほど農作物生産高、右上方向の奥行きほど生態系が高い結果です。' : 'This projects the three non-cost indicators into a normalized 3D space. Flood damage increases to the right, crop production upward, and ecosystem performance with depth.'}</p>
             </section>
 
             <section className={s.representativeSection}>
-              <div className={s.sectionHeading}><div><span>代表解</span><h2>目的によって異なる政策経路</h2></div></div>
+              <div className={s.sectionHeading}><div><span>{lang === 'ja' ? '代表解' : 'REPRESENTATIVE SOLUTIONS'}</span><h2>{lang === 'ja' ? '目的によって異なる政策経路' : 'Different pathways for different goals'}</h2></div></div>
               <div className={s.representativeGrid}>
                 {data.representatives.map(scenario => (
                   <article className={s.representativeCard} key={scenario.kind}>
-                    <h3>{scenario.label}</h3>
-                    <ScenarioPath scenario={scenario} labels={data.policy_labels} />
+                    <h3>{lang === 'ja' ? scenario.label : (REPRESENTATIVE_LABELS_EN[scenario.kind] ?? scenario.label)}</h3>
+                    <ScenarioPath scenario={scenario} labels={policyLabels} lang={lang} />
                   </article>
                 ))}
               </div>
@@ -378,14 +393,14 @@ export default function ScenarioExplorationPage({ sim, onBack }) {
 
             <section className={s.paretoSection}>
               <div className={s.sectionHeading}>
-                <div><span>PARETO FRONT</span><h2>パレート解を詳しく見る</h2></div>
+                <div><span>PARETO FRONT</span><h2>{lang === 'ja' ? 'パレート解を詳しく見る' : 'Inspect Pareto solutions'}</h2></div>
                 <select value={selectedId} onChange={event => setSelectedId(event.target.value)}>
                   {data.pareto_scenarios.map(scenario => (
-                    <option key={scenario.id} value={scenario.id}>解 #{scenario.id}・バランス {scenario.balanced_score.toFixed(1)}</option>
+                    <option key={scenario.id} value={scenario.id}>{lang === 'ja' ? '解' : 'Solution'} #{scenario.id} · {lang === 'ja' ? 'バランス' : 'balance'} {scenario.balanced_score.toFixed(1)}</option>
                   ))}
                 </select>
               </div>
-              <ScenarioPath scenario={selectedScenario} labels={data.policy_labels} />
+              <ScenarioPath scenario={selectedScenario} labels={policyLabels} lang={lang} />
             </section>
           </>
         )}

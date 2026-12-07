@@ -986,6 +986,19 @@ export function useSimulation() {
     setGameState(s => ({ ...s, phase: 'ending' }))
   }, [])
 
+  const openResultPage = useCallback((nextPhase) => {
+    const resultPhases = new Set(['ending', 'final_detail', 'scenario_exploration', 'comparison'])
+    if (!resultPhases.has(nextPhase)) return
+    setGameState(s => {
+      if (s.phase === nextPhase) return s
+      emit('result_tab_change', { from: s.phase, to: nextPhase })
+      emit('phase_leave', { phase: s.phase, next_phase: nextPhase }, { source: 'user' })
+      setLogContext({ phase: nextPhase, cycle: s.cycle, year: s.year })
+      emit('phase_enter', { phase: nextPhase }, { source: 'user' })
+      return { ...s, phase: nextPhase }
+    })
+  }, [])
+
   const setGameView = useCallback((v) => {
     setGameState(s => {
       if (s.gameView !== v) {
@@ -1146,6 +1159,7 @@ export function useSimulation() {
     openFinalDetails,
     backFromFinalDetails,
     backToEnding,
+    openResultPage,
     openSurvey,
     submitSurvey,
     cancelSurvey,
@@ -1183,6 +1197,7 @@ function collectTurnEvents(yearlyResults = []) {
 
       const category = ev.category ?? 'event'
       const title = ev.title ?? 'イベント'
+      const movedHouses = migrationEventHouseValue(ev, row)
 
       events.push({
         key: category,
@@ -1201,8 +1216,8 @@ function collectTurnEvents(yearlyResults = []) {
         severity: ev.severity ?? 'warning',
         category,
         related_policy: ev.related_policy,
-        metric: ev.metric,
-        value: migrationEventHouseValue(ev, row) ?? ev.value,
+        metric: movedHouses == null ? ev.metric : 'cumulative_migrated_houses',
+        value: movedHouses ?? ev.value,
         threshold: ev.threshold,
         baselineValue: explicitBaselineValueForEvent(ev, row),
         diffFromBaseline: explicitBaselineDiffForEvent(ev, row),
@@ -1268,6 +1283,8 @@ function collectPolicyStartEvents(sliders = {}, policyHistory = [], year) {
       severity: 'success',
       category: 'policy_effect',
       related_policy: key,
+      metric: event.metric,
+      value: event.value,
       sortIndex: -100 + index,
     }]
   })
@@ -1294,6 +1311,8 @@ function buildPolicyStartEvents(sliders = {}, policyHistory = []) {
     },
     house_migration_amount: {
       id: 'relocation_effect_started',
+      metric: 'projected_moved_houses',
+      value: movedHouses,
       title: '住宅移転を開始しました',
       message: `この25年で約${movedHouses.toLocaleString()}戸を高リスク区域から移転します。浸水にさらされる住宅は約${exposureReductionPct.toFixed(1)}%減り、大雨時の洪水被害を直接下げます。一方で将来の公共インフラ維持費により、次ターン以降の予算制約は約${migrationBudgetPenalty.toFixed(2)}ポイント悪化します。`,
     },
@@ -1304,6 +1323,8 @@ function buildPolicyStartEvents(sliders = {}, policyHistory = []) {
     },
     paddy_dam_construction_cost: {
       id: 'paddy_dam_started',
+      metric: 'projected_paddy_area_ha',
+      value: paddyAreaHa,
       title: '田んぼダムを開始しました',
       message: `この25年で約${paddyAreaHa.toLocaleString()}ha、貯留効果は約${paddyLevelMm.toFixed(1)}mm分増えます。1ポイントあたり約333ha、180mm豪雨の越流水を約2%減らし、農作物生産には最大1%程度の小さな負担があります。`,
     },

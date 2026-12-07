@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { useTranslation } from '../contexts/LanguageContext.jsx'
+import { englishEventCopy } from '../data/eventCopyEn.js'
 import s from './ConsequencePage.module.css'
 
 const EVENT_IMAGE_BY_ID = {
@@ -71,44 +72,46 @@ const EVENT_VIEW_BY_CATEGORY = {
   flood: {
     color: '#3d6b8f',
     subtitle: 'RIVER FLOODING',
-    title: '洪水被害が発生しました',
+    titleJa: '洪水被害が発生しました', titleEn: 'Flood damage occurred',
   },
   climate: {
     color: '#3d6b8f',
     subtitle: 'CLIMATE',
-    title: '極端な雨が発生しました',
+    titleJa: '極端な雨が発生しました', titleEn: 'Extreme rainfall occurred',
   },
   crop: {
     color: '#8c6b1a',
     subtitle: 'AGRICULTURE',
-    title: '農作物への影響が出ています',
+    titleJa: '農作物への影響が出ています', titleEn: 'Crops are being affected',
   },
   ecosystem: {
     color: '#4a7a3a',
     subtitle: 'ECOSYSTEM',
-    title: '生態系への影響が出ています',
+    titleJa: '生態系への影響が出ています', titleEn: 'The ecosystem is being affected',
   },
   policy_effect: {
     color: '#4a8c5c',
     subtitle: 'POLICY EFFECT',
-    title: '政策効果が出ています',
+    titleJa: '政策効果が出ています', titleEn: 'Your policy is taking effect',
   },
   budget: {
     color: '#7a5a8c',
     subtitle: 'BUDGET',
-    title: '予算に変化が出ています',
+    titleJa: '予算に変化が出ています', titleEn: 'The available budget has changed',
   },
   residents: {
     color: '#8c6b3d',
     subtitle: 'RESIDENTS',
-    title: '住民への影響が出ています',
+    titleJa: '住民への影響が出ています', titleEn: 'Residents are being affected',
   },
   report: {
     color: '#3d6b8f',
     subtitle: 'REPORT',
-    title: 'シミュレーションの変化',
+    titleJa: 'シミュレーションの変化', titleEn: 'Simulation update',
   },
 }
+EVENT_VIEW_BY_CATEGORY.agriculture = EVENT_VIEW_BY_CATEGORY.crop
+EVENT_VIEW_BY_CATEGORY.resident = EVENT_VIEW_BY_CATEGORY.residents
 
 const CANONICAL_EVENT_ID_BY_PATTERN = [
   { pattern: /^flood_damage_\d+$/, id: 'flood_damage_N' },
@@ -123,14 +126,14 @@ const CANONICAL_EVENT_ID_BY_PATTERN = [
 ]
 
 export default function ConsequencePage({ sim, onDismiss }) {
-  const { t } = useTranslation()
+  const { t, lang } = useTranslation()
   const [reviewedEvents, setReviewedEvents] = useState([])
   const [showSummary, setShowSummary] = useState(false)
   const currentEvent = sim.gameState.pendingEvents?.[0] ?? {}
   const eventId = resolveEventId(currentEvent)
   const view = viewForEvent(currentEvent)
   const image = EVENT_IMAGE_BY_ID[eventId] ?? EVENT_IMAGE_BY_ID.report
-  const body = eventBody(currentEvent)
+  const body = eventBody(currentEvent, lang)
   const floodStats = floodEventStats(currentEvent)
   const remainingCount = sim.gameState.pendingEvents?.length ?? 0
 
@@ -157,7 +160,7 @@ export default function ConsequencePage({ sim, onDismiss }) {
           </div>
           <div className={s.summaryGrid}>
             {reviewedEvents.map((event, index) => (
-              <EventSummaryCard key={`${event.id ?? event.key ?? 'event'}-${index}`} event={event} />
+              <EventSummaryCard key={`${event.id ?? event.key ?? 'event'}-${index}`} event={event} lang={lang} />
             ))}
           </div>
           <button className={s.continueBtn} onClick={onDismiss}>
@@ -184,15 +187,15 @@ export default function ConsequencePage({ sim, onDismiss }) {
             )}
           </div>
 
-          <h1 className={s.title}>{currentEvent.title || view.title}</h1>
+          <h1 className={s.title}>{eventTitle(currentEvent, view, lang)}</h1>
           {floodStats && (
             <div className={s.floodStats}>
-              <div><span>実際の被害額</span><strong>{formatJpy(floodStats.current)}</strong></div>
+              <div><span>{lang === 'ja' ? '実際の被害額' : 'Actual damage'}</span><strong>{formatJpy(floodStats.current, lang)}</strong></div>
               <div className={floodStats.reduction >= 0 ? s.reduction : s.increase}>
-                <span>{floodStats.reduction >= 0 ? '無対策からの被害減少額' : '無対策からの被害増加額'}</span>
-                <strong>{formatJpy(Math.abs(floodStats.reduction))}</strong>
+                <span>{floodStats.reduction >= 0 ? (lang === 'ja' ? '無対策からの被害減少額' : 'Reduction versus no policy') : (lang === 'ja' ? '無対策からの被害増加額' : 'Increase versus no policy')}</span>
+                <strong>{formatJpy(Math.abs(floodStats.reduction), lang)}</strong>
               </div>
-              <div><span>無対策の場合</span><strong>{formatJpy(floodStats.baseline)}</strong></div>
+              <div><span>{lang === 'ja' ? '無対策の場合' : 'Without policy'}</span><strong>{formatJpy(floodStats.baseline, lang)}</strong></div>
             </div>
           )}
           <p className={s.body}>{body}</p>
@@ -206,7 +209,7 @@ export default function ConsequencePage({ sim, onDismiss }) {
   )
 }
 
-function EventSummaryCard({ event }) {
+function EventSummaryCard({ event, lang }) {
   const eventId = resolveEventId(event)
   const view = viewForEvent(event)
   const image = EVENT_IMAGE_BY_ID[eventId] ?? EVENT_IMAGE_BY_ID.report
@@ -219,7 +222,7 @@ function EventSummaryCard({ event }) {
       <img src={image} alt="" />
       <div>
         <span>YEAR {event.year ?? '-'}</span>
-        <strong>{event.title || view.title}</strong>
+        <strong>{eventTitle(event, view, lang)}</strong>
       </div>
     </article>
   )
@@ -241,25 +244,40 @@ function viewForEvent(event = {}) {
   return EVENT_VIEW_BY_CATEGORY[category] ?? EVENT_VIEW_BY_CATEGORY.report
 }
 
-function eventBody(event = {}) {
+function eventTitle(event, view, lang) {
+  return lang === 'ja'
+    ? (event.title || view.titleJa)
+    : (englishEventCopy(event, resolveEventId(event)).title ?? view.titleEn)
+}
+
+function eventBody(event = {}, lang = 'ja') {
   if (event.category === 'flood' || event.metric === 'annual_flood_damage_jpy') {
-    return event.message || floodBody(event)
+    return lang === 'ja' ? (event.message || floodBody(event, lang)) : floodBody(event, lang)
   }
 
+  if (lang === 'en') return englishEventCopy(event, resolveEventId(event)).body || 'An important change occurred in the simulation.'
   if (event.message) return event.message
 
-  const metricValue = Number.isFinite(Number(event.value)) ? `現在値は${formatNumber(event.value)}です。` : ''
+  const metricValue = Number.isFinite(Number(event.value))
+    ? `現在値は${formatNumber(event.value)}です。`
+    : ''
   return metricValue || 'シミュレーション内で重要な変化が発生しました。'
 }
 
-function floodBody(event = {}) {
+function floodBody(event = {}, lang = 'ja') {
   const currentDamage = toNumber(event.value)
   const baseline = toNumber(event.baselineValue)
   const diff = toNumber(event.diffFromBaseline)
   const reduction = Number.isFinite(Number(event.diffFromBaseline)) ? diff : baseline - currentDamage
+  if (lang === 'en') {
+    const comparison = reduction >= 0
+      ? `Your policies prevented ${formatJpy(reduction, lang)} in damage.`
+      : `Damage increased by ${formatJpy(Math.abs(reduction), lang)}.`
+    return `Flood damage this year was ${formatJpy(currentDamage, lang)}. Without policy, the same rainfall would have caused ${formatJpy(baseline, lang)} in damage. ${comparison}`
+  }
   const comparison = reduction >= 0
-    ? `${formatJpy(reduction)}の被害を抑えています。`
-    : `${formatJpy(Math.abs(reduction))}被害が増えています。`
+    ? `${formatJpy(reduction, lang)}の被害を抑えています。`
+    : `${formatJpy(Math.abs(reduction), lang)}被害が増えています。`
 
   return (
     `この年の洪水被害額は${formatJpy(currentDamage)}でした。` +
@@ -280,8 +298,9 @@ function floodEventStats(event = {}) {
   }
 }
 
-function formatJpy(value) {
+function formatJpy(value, lang = 'ja') {
   const amount = toNumber(value)
+  if (lang === 'en') return `¥${Math.round(amount).toLocaleString('en-US')}`
   if (amount >= 100_000_000) return `約${(amount / 100_000_000).toFixed(1)}億円`
   if (amount >= 10_000) return `約${Math.round(amount / 10_000).toLocaleString()}万円`
   return `約${Math.round(amount).toLocaleString()}円`

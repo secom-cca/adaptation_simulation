@@ -8,6 +8,7 @@ import { buildBudgetRows, findAllowedPolicyPoints } from '../data/budget.js'
 import { emit, setLogContext } from '../logging/operationLog.js'
 import IntentSurveyModal from '../components/IntentSurvey/IntentSurveyModal.jsx'
 import s from './GamePage.module.css'
+import { useTranslation } from '../contexts/LanguageContext.jsx'
 
 const POLICY_HIGHLIGHTS = {
   planting_trees_amount:       { x: 23, y: 18, rx: 18, ry: 17 },
@@ -63,6 +64,9 @@ function backgroundVideoForState(policyHistory = [], sliders = {}) {
 }
 
 export default function GamePage({ sim }) {
+  const { lang } = useTranslation()
+  const systemDiagram = lang === 'en' ? '/system_dynamics_en2.png' : '/system_dynamics_ja2.png'
+  const systemDiagramAlt = lang === 'en' ? 'System dynamics diagram' : 'システムダイナミクス図'
   const {
     gameState,
     advanceCycle,
@@ -361,7 +365,7 @@ export default function GamePage({ sim }) {
                     aria-controls="policy-comparison-table"
                     onClick={handlePolicyComparisonToggle}
                   >
-                    政策比較
+                    {lang === 'ja' ? '政策比較' : 'Compare policies'}
                   </button>
                   <button
                     type="button"
@@ -369,42 +373,42 @@ export default function GamePage({ sim }) {
                     aria-haspopup="dialog"
                     onClick={handleModelDetailsOpen}
                   >
-                    モデル詳細
+                    {lang === 'ja' ? 'モデル詳細' : 'Model details'}
                   </button>
                 </div>
                 <button
                   type="button"
                   className={`${s.systemFigure} ${s.expandableImage} ${activePolicyKey ? s.hasHighlight : ''}`}
                   style={highlightStyle(POLICY_HIGHLIGHTS[activePolicyKey])}
-                  aria-label="システムダイナミクス図を拡大表示"
+                  aria-label={lang === 'ja' ? 'システムダイナミクス図を拡大表示' : 'Expand the system dynamics diagram'}
                   onClick={() => openLightbox({
                     diagram: 'system_dynamics',
-                    src: '/system_dynamics_ja2.png',
-                    alt: 'システムダイナミクス図',
+                    src: systemDiagram,
+                    alt: systemDiagramAlt,
                   })}
                 >
-                  <img className={s.systemDiagram} src="/system_dynamics_ja2.png" alt="システムダイナミクス図" />
+                  <img className={s.systemDiagram} src={systemDiagram} alt={systemDiagramAlt} />
                   {activePolicyKey && (
                     <>
-                      <img className={s.highlightDiagram} src="/system_dynamics_ja2.png" alt="" aria-hidden="true" />
+                      <img className={s.highlightDiagram} src={systemDiagram} alt="" aria-hidden="true" />
                       <span className={s.highlightRing} aria-hidden="true" />
                     </>
                   )}
                 </button>
               </section>
               {showPolicyComparison && (
-                <section id="policy-comparison-table" className={s.policyTableCard} aria-label="政策比較">
+                <section id="policy-comparison-table" className={s.policyTableCard} aria-label={lang === 'ja' ? '政策比較' : 'Policy comparison'}>
                   <button
                     type="button"
                     className={s.expandableImage}
-                    aria-label="政策効果の比較表を拡大表示"
+                    aria-label={lang === 'ja' ? '政策効果の比較表を拡大表示' : 'Expand the policy effects table'}
                     onClick={() => openLightbox({
                       diagram: 'policy_effects_table',
                       src: '/policy-effects-table.png',
-                      alt: '政策効果の比較表',
+                      alt: lang === 'ja' ? '政策効果の比較表' : 'Policy effects comparison table',
                     })}
                   >
-                    <img src="/policy-effects-table.png" alt="政策効果の比較表" />
+                    <img src="/policy-effects-table.png" alt={lang === 'ja' ? '政策効果の比較表' : 'Policy effects comparison table'} />
                   </button>
                 </section>
               )}
@@ -436,7 +440,7 @@ export default function GamePage({ sim }) {
           />
         )}
         {!introDismissed && view === 'simple' && (
-          <IntroductionOverlay onDismiss={dismissIntroduction} />
+          <IntroductionOverlay onDismiss={dismissIntroduction} lang={lang} />
         )}
       </div>
 
@@ -483,44 +487,45 @@ export default function GamePage({ sim }) {
   )
 }
 
-function IntroductionOverlay({ onDismiss }) {
+function IntroductionOverlay({ onDismiss, lang }) {
+  const en = lang === 'en'
   return (
     <div className={s.introOverlay} role="dialog" aria-modal="true" aria-labelledby="introduction-title">
       <div className={s.introPanel}>
-        <button type="button" className={s.introSkip} onClick={onDismiss}>スキップ</button>
+        <button type="button" className={s.introSkip} onClick={onDismiss}>{en ? 'Skip' : 'スキップ'}</button>
         <div className={`${s.introEyebrow} ${s.introReveal}`} style={{ '--intro-delay': '0ms' }}>
           INTRODUCTION
         </div>
         <h1 id="introduction-title" className={s.introReveal} style={{ '--intro-delay': '450ms' }}>
-          あなたは、大きな河川を抱える地方自治体の<strong>政策決定者</strong>です。
+          {en ? <>You are a <strong>policy maker</strong> for a region built around a major river.</> : <>あなたは、大きな河川を抱える地方自治体の<strong>政策決定者</strong>です。</>}
         </h1>
         <p className={`${s.introLead} ${s.introReveal}`} style={{ '--intro-delay': '1050ms' }}>
-          2100年までを見据え、変わりゆく気候に地域を適応させる政策を決めてください。
+          {en ? 'Choose policies that help the region adapt to a changing climate through 2100.' : '2100年までを見据え、変わりゆく気候に地域を適応させる政策を決めてください。'}
         </p>
         <p className={`${s.introTurn} ${s.introReveal}`} style={{ '--intro-delay': '1650ms' }}>
-          政策方針を見直せるのは25年ごと。全3ターンです。
+          {en ? 'You can revise the policy mix every 25 years, for a total of three turns.' : '政策方針を見直せるのは25年ごと。全3ターンです。'}
         </p>
 
         <div className={s.introPriorities}>
           <div className={s.introReveal} style={{ '--intro-delay': '2250ms' }}>
             <span>01</span>
-            <p><strong>洪水から守る</strong>降水パターンが変化し、極端な大雨が増えていきます。洪水被害を抑えてください。</p>
+            <p><strong>{en ? 'Protect against floods' : '洪水から守る'}</strong>{en ? 'Rainfall patterns are changing and extreme rainfall will increase. Limit flood damage.' : '降水パターンが変化し、極端な大雨が増えていきます。洪水被害を抑えてください。'}</p>
           </div>
           <div className={s.introReveal} style={{ '--intro-delay': '2950ms' }}>
             <span>02</span>
-            <p><strong>暮らしと農業を支える</strong>農業生産を守り、地域住民が暮らし続けられる環境を維持してください。</p>
+            <p><strong>{en ? 'Support communities and agriculture' : '暮らしと農業を支える'}</strong>{en ? 'Protect crop production and maintain a region where residents can continue to live.' : '農業生産を守り、地域住民が暮らし続けられる環境を維持してください。'}</p>
           </div>
           <div className={s.introReveal} style={{ '--intro-delay': '3650ms' }}>
             <span>03</span>
-            <p><strong>環境と負担を考える</strong>生態系へのダメージと、公的出費による住民負担をできるだけ抑えてください。</p>
+            <p><strong>{en ? 'Consider nature and cost' : '環境と負担を考える'}</strong>{en ? 'Minimize ecosystem damage and the burden that public spending places on residents.' : '生態系へのダメージと、公的出費による住民負担をできるだけ抑えてください。'}</p>
           </div>
         </div>
 
         <p className={`${s.introFuture} ${s.introReveal}`} style={{ '--intro-delay': '4350ms' }}>
-          目の前の25年だけでなく、その先を生きる将来世代まで考えることがポイントです。
+          {en ? 'Think beyond the next 25 years and consider the generations that will live with your choices.' : '目の前の25年だけでなく、その先を生きる将来世代まで考えることがポイントです。'}
         </p>
         <p className={`${s.introClosing} ${s.introReveal}`} style={{ '--intro-delay': '5000ms' }}>
-          施策の組み合わせを探ってみましょう。
+          {en ? 'Explore different combinations of policies.' : '施策の組み合わせを探ってみましょう。'}
         </p>
         <button
           type="button"
@@ -528,7 +533,7 @@ function IntroductionOverlay({ onDismiss }) {
           style={{ '--intro-delay': '5500ms' }}
           onClick={onDismiss}
         >
-          ゲームを始める
+          {en ? 'Start the game' : 'ゲームを始める'}
         </button>
       </div>
     </div>

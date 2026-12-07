@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react'
 import s from './ModelDetails.module.css'
+import { useTranslation } from '../../contexts/LanguageContext.jsx'
 
 const RCP_ROWS = [
   { rcp: '現在気候', value: 0, temp: 0, frequency: 0, intensity: 0 },
@@ -35,6 +36,7 @@ function ParameterTable({ rows }) {
 }
 
 export default function ModelDetails({ rcpValue, onClose }) {
+  const { lang } = useTranslation()
   const selectedRcp = rcpValue === 'composite' ? 4.5 : Number(rcpValue)
 
   useEffect(() => {
@@ -44,6 +46,8 @@ export default function ModelDetails({ rcpValue, onClose }) {
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [onClose])
+
+  if (lang === 'en') return <EnglishModelDetails selectedRcp={selectedRcp} onClose={onClose} />
 
   return (
     <div className={s.overlay} role="dialog" aria-modal="true" aria-labelledby="model-details-title">
@@ -189,6 +193,37 @@ export default function ModelDetails({ rcpValue, onClose }) {
               </ul>
               <div className={s.warning}>このモデルは意思決定学習用の簡略モデルです。実際の政策立案では、地域の観測データ、洪水氾濫解析、農業・生態系調査、費用便益分析を別途組み合わせる必要があります。</div>
             </section>
+          </main>
+        </div>
+      </article>
+    </div>
+  )
+}
+
+function EnglishModelDetails({ selectedRcp, onClose }) {
+  const selected = RCP_ROWS.find(row => row.value === selectedRcp) ?? RCP_ROWS[3]
+  const policyRows = [
+    ['Forest restoration', '1+ pt', 'No cap', 'Matures after 30 years; supports water retention and ecosystems.'],
+    ['Home relocation', '1+ pt', '20 pt total', 'Moves exposed homes; adds future infrastructure maintenance costs.'],
+    ['Levees and river works', '5+ pt', 'No cap', 'Raises protection by 20 mm whenever cumulative investment crosses a threshold.'],
+    ['Paddy-field dams', '1+ pt', '6 pt per turn/total', 'Adds up to 10 mm of temporary storage.'],
+    ['Preparedness training', '1+ pt', '1 pt per turn', 'Improves resident preparedness, which depreciates by 5% each year.'],
+    ['Agricultural R&D', '1+ pt', '2 pt per turn', 'Raises heat tolerance in 0.2°C steps, up to 2.5°C.'],
+  ]
+  return (
+    <div className={s.overlay} role="dialog" aria-modal="true" aria-labelledby="model-details-title">
+      <article className={s.page}>
+        <header className={s.header}>
+          <div><span>SIMULATION MODEL</span><h1 id="model-details-title">Model Details</h1><p>A simplified annual river-basin adaptation model covering 2026–2100.</p></div>
+          <button type="button" onClick={onClose}>Back to overview</button>
+        </header>
+        <div className={s.layout}>
+          <aside className={s.contents}><strong>Contents</strong><a href="#model-overview-en">Structure</a><a href="#model-climate-en">Climate</a><a href="#model-policy-en">Policies and budget</a><a href="#model-limits-en">Limitations</a></aside>
+          <main className={s.body}>
+            <section id="model-overview-en" className={s.section}><div className={s.sectionKicker}>01 / STRUCTURE</div><h2>How the model updates</h2><p>You choose allocations every 25 years. The same allocation applies annually during that turn. Each year updates climate, forests and water, agriculture, flood protection and damage, then ecosystem and cost outcomes.</p><div className={s.note}><b>Time step:</b> one year　<b>Decisions:</b> every 25 years, three turns　<b>Space:</b> one aggregated river basin</div></section>
+            <section id="model-climate-en" className={s.section}><div className={s.sectionKicker}>02 / CLIMATE</div><h2>Climate and extreme rainfall</h2><p>Higher RCP scenarios increase the trend in temperature, extreme-rainfall frequency, and rainfall intensity. The selected scenario is <b>{selected.rcp}</b>: temperature trend {selected.temp}°C/year, event-frequency trend {selected.frequency}/year, and intensity trend {selected.intensity} mm/year.</p><Formula>Extreme rainfall R ∼ Gumbel(μ = 180, βₜ = 20 + α<sub>I</sub>(t − 2026)) mm</Formula></section>
+            <section id="model-policy-en" className={s.section}><div className={s.sectionKicker}>03 / POLICIES</div><h2>Policy points and budget</h2><p>One policy point represents ¥20 million per year, sustained for the full 25-year turn. Population decline, flood recovery, and post-relocation infrastructure can reduce the next turn’s available points.</p><div className={s.tableWrap}><table className={s.parameterTable}><thead><tr><th>Policy</th><th>Minimum</th><th>Limit</th><th>Model effect</th></tr></thead><tbody>{policyRows.map(row => <tr key={row[0]}>{row.map(cell => <td key={cell}>{cell}</td>)}</tr>)}</tbody></table></div></section>
+            <section id="model-limits-en" className={s.section}><div className={s.sectionKicker}>04 / LIMITATIONS</div><h2>Randomness and limitations</h2><ul><li>A fixed annual seed makes identical RCP and policy pathways reproducible.</li><li>The model aggregates local geography, river shape, individual crops, migration, and price changes.</li><li>Displayed values are fictional learning outputs, not forecasts for a real municipality.</li><li>Event thresholds support explanation and are separate from the model’s continuous calculations.</li></ul><div className={s.warning}>This is a simplified decision-learning model. Real planning requires local observations, flood modelling, agricultural and ecosystem studies, and cost-benefit analysis.</div></section>
           </main>
         </div>
       </article>

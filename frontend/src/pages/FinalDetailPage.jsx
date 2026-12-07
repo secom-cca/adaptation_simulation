@@ -2,8 +2,11 @@ import React from 'react'
 import DetailPanel from '../components/DetailPanel/DetailPanel.jsx'
 import { emit } from '../logging/operationLog.js'
 import s from './FinalDetailPage.module.css'
+import ResultTabs from '../components/ResultTabs/ResultTabs.jsx'
+import { useTranslation } from '../contexts/LanguageContext.jsx'
 
-export default function FinalDetailPage({ sim, onBack }) {
+export default function FinalDetailPage({ sim, onSelectResultPage }) {
+  const { lang } = useTranslation()
   const {
     history = [],
     sensitivityHistories = {},
@@ -22,13 +25,13 @@ export default function FinalDetailPage({ sim, onBack }) {
 
   return (
     <div className={s.page}>
+      <ResultTabs active="final_detail" onSelect={onSelectResultPage} />
       <header className={s.header}>
         <div>
           <span className={s.eyebrow}>2026–2100</span>
-          <h1>最終結果の詳細</h1>
-          <p>75年間の推移と、最後の25年間に対する住民の反応を確認できます。</p>
+          <h1>{lang === 'ja' ? '最終結果の詳細' : 'Final Result Details'}</h1>
+          <p>{lang === 'ja' ? '75年間の推移と、最後の25年間に対する住民の反応を確認できます。' : 'Review 75 years of trends and resident reactions to the final 25-year period.'}</p>
         </div>
-        <button type="button" onClick={onBack}>最終結果に戻る</button>
       </header>
       <main className={s.detailArea}>
         <DetailPanel

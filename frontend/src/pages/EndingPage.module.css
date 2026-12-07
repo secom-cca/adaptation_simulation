@@ -2,9 +2,7 @@
   min-height: 100dvh;
   height: 100dvh;
   overflow-y: auto;
-  display: flex;
-  justify-content: center;
-  padding: 44px 24px 56px;
+  padding: 0;
   background:
     radial-gradient(circle at 20% 0%, rgba(74, 140, 92, 0.10), transparent 30%),
     radial-gradient(circle at 85% 12%, rgba(61, 107, 143, 0.10), transparent 34%),
@@ -12,22 +10,25 @@
 }
 
 .content {
-  width: min(980px, 100%);
+  width: min(1440px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 16px 0 28px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 10px;
 }
 
-.methodNote { margin: 0; color: var(--color-text-secondary); line-height: 1.7; font-size: 13px; }
-.metricsLayout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.metricSection { min-width: 0; padding: 18px; border-radius: 22px; background: rgba(255,255,255,.92); border: 1px solid rgba(84,103,120,.14); box-shadow: 0 12px 30px rgba(42,56,70,.10); }
-.metricWide { grid-column: 1 / -1; }
-.metricSection h2 { margin: 0 0 8px; font-size: 19px; }
-.chartPanel { width: 100%; min-height: 300px; }
+.resultHeading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.methodNote { margin: 0; color: var(--color-text-secondary); line-height: 1.45; font-size: 11px; }
+.metricsLayout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.metricSection { min-width: 0; padding: 10px; border-radius: 16px; background: rgba(255,255,255,.92); border: 1px solid rgba(84,103,120,.14); box-shadow: 0 8px 22px rgba(42,56,70,.09); }
+.metricWide { grid-column: auto; }
+.metricSection h2 { margin: 0 0 2px; font-size: 15px; }
+.chartPanel { width: 100%; height: 150px; min-height: 0; }
 .improvement { margin: 6px 0 12px; color: var(--color-accent); font-size: 12px; font-weight: 800; }
 .actualTable { display: grid; gap: 1px; background: rgba(84,103,120,.12); border-radius: 10px; overflow: hidden; }
 .actualHeader, .actualRow { display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 1px; }
-.actualHeader > *, .actualRow > * { padding: 9px 8px; background: white; font-size: 11px; overflow-wrap: anywhere; }
+.actualHeader > *, .actualRow > * { padding: 5px 6px; background: white; font-size: 9px; overflow-wrap: anywhere; }
 .actualRow span:not(:first-child), .actualHeader strong:not(:first-child) { text-align: right; }
 
 .yearTag {
@@ -566,9 +567,7 @@
 @media (max-width: 860px) {
   .metricsLayout { grid-template-columns: 1fr; }
   .metricWide { grid-column: auto; }
-  .page {
-    padding: 32px 16px 44px;
-  }
+  .content { width: min(calc(100% - 24px), 720px); padding-bottom: 44px; }
   .endingActions { grid-template-columns: 1fr; }
 
   .content {
