@@ -280,10 +280,8 @@ def simulate_year(year, prev_values, decision_vars, params, fixed_seed=True):
     transport_level_coef = params['transport_level_coef']
     distance_urban_level_coef = params['distance_urban_level_coef']
     # 領域横断影響
-    # forest_flood_reduction_coef = params['forest_flood_reduction_coef'] ### 0.4-2.8 [%/%]
-    # forest_water_retention_coef = params['forest_water_retention_coef'] ### 2-4 [mm/%]
-    forest_flood_reduction_coef = 1.6 # np.random.uniform(0.4,2.8)
-    forest_water_retention_coef = 3 # np.random.uniform(2,4)
+    forest_flood_reduction_coef = params['forest_flood_reduction_coef']
+    forest_water_retention_coef = params['forest_water_retention_coef']
     # forest_ecosystem_boost_coef = params['forest_ecosystem_boost_coef'] 
     flood_crop_damage_coef = params['flood_crop_damage_coef']
     levee_ecosystem_damage_coef = params.get('levee_ecosystem_damage_coef', 0.0)
@@ -296,10 +294,11 @@ def simulate_year(year, prev_values, decision_vars, params, fixed_seed=True):
 
     # The main simulation should stay reproducible, while forecast runs can
     # keep stochastic variation so the preview chart still shows uncertainty.
+    rng = np.random
     if fixed_seed:
         year_seed = int(params.get("SIMULATION_RANDOM_SEED", SIMULATION_RANDOM_SEED) + (year - start_year))
-        random.seed(year_seed)
-        np.random.seed(year_seed)
+        # Keep the default draw sequence without letting concurrent runs share a seed.
+        rng = np.random.RandomState(year_seed)
 
     turn_index = int((year - start_year) // params.get("TURN_YEARS", 25)) + 1
     budget_components = calculate_budget_components(year, prev_values, params)
@@ -310,12 +309,12 @@ def simulate_year(year, prev_values, decision_vars, params, fixed_seed=True):
 
     # ---------------------------------------------------------
     # 1. 気象環境 ---
-    temp = base_temp + temp_trend * (year - start_year) + np.random.normal(0, temp_uncertainty)
+    temp = base_temp + temp_trend * (year - start_year) + rng.normal(0, temp_uncertainty)
 
     precip_unc = base_precip_uncertainty + precip_uncertainty_trend * (year - start_year)
-    precip = max(0, base_precip + precip_trend * (year - start_year) + np.random.normal(0, precip_unc))
+    precip = max(0, base_precip + precip_trend * (year - start_year) + rng.normal(0, precip_unc))
     
-    hot_days = initial_hot_days + (temp - base_temp) * temp_to_hot_days_coeff + np.random.normal(0, hot_days_uncertainty)
+    hot_days = initial_hot_days + (temp - base_temp) * temp_to_hot_days_coeff + rng.normal(0, hot_days_uncertainty)
     hot_days = int(max(hot_days, 0))
     
     # --- 極端降水の「強度」スケーリング（最重要） ---
@@ -329,17 +328,17 @@ def simulate_year(year, prev_values, decision_vars, params, fixed_seed=True):
     # extreme_precip_intensity_trend = base_beta * cc_per_K * temp_trend
 
     extreme_precip_freq = max(base_extreme_precip_freq * (1 + extreme_precip_freq_trend * (year - start_year)), 0)
-    extreme_precip_events = np.random.poisson(extreme_precip_freq)
+    extreme_precip_events = rng.poisson(extreme_precip_freq)
 
     # mu = max(base_mu + extreme_precip_intensity_trend * (year - start_year), 0)
     mu = max(base_mu, 0)
     beta = max(base_beta + extreme_precip_intensity_trend * (year - start_year), 0)
 
-    rain_events = gumbel_r.rvs(loc=mu, scale=beta, size=extreme_precip_events)
+    rain_events = gumbel_r.rvs(loc=mu, scale=beta, size=extreme_precip_events, random_state=rng if fixed_seed else None)
 
     # ---------------------------------------------------------
     # 2. 社会環境（水需要） ---
-    municipal_growth = municipal_demand_trend + np.random.normal(0, municipal_demand_uncertainty)
+    municipal_growth = municipal_demand_trend + rng.normal(0, municipal_demand_uncertainty)
     current_municipal_demand = prev_municipal_demand * (1 + municipal_growth)
  
      # ---------------------------------------------------------
@@ -375,7 +374,7 @@ def simulate_year(year, prev_values, decision_vars, params, fixed_seed=True):
 
     # 農業需要と戻り水
     ag_demand = necessary_water_for_crops
-    return_flow_ratio = 0.2
+    return_flow_ratio = params["agricultural_return_flow_ratio"]
     return_flow = ag_demand * return_flow_ratio
 
     available_water = np.clip(
@@ -422,7 +421,7 @@ def simulate_year(year, prev_values, decision_vars, params, fixed_seed=True):
     # 5.2 農業R&D：累積投資で耐熱性向上（確率的閾値）
     RND_NOISE_FACTOR = 0.1
     RnD_investment_total += agricultural_RnD_cost
-    RnD_threshold_with_noise = np.random.normal(RnD_investment_threshold * RnD_investment_required_years, RnD_investment_threshold * RND_NOISE_FACTOR)
+    RnD_threshold_with_noise = rng.normal(RnD_investment_threshold * RnD_investment_required_years, RnD_investment_threshold * RND_NOISE_FACTOR)
 
     prev_high_temp_tolerance_level = high_temp_tolerance_level
     while RnD_investment_total >= RnD_threshold_with_noise:
@@ -449,7 +448,7 @@ def simulate_year(year, prev_values, decision_vars, params, fixed_seed=True):
     # ---------------------------------------------------------
     # 7.1 堤防：累積投資で建設（確率的閾値）
     levee_investment_total += dam_levee_construction_cost
-    levee_threshold_with_noise = np.random.normal(levee_investment_threshold * levee_investment_required_years, levee_investment_threshold * 0.1)
+    levee_threshold_with_noise = rng.normal(levee_investment_threshold * levee_investment_required_years, levee_investment_threshold * 0.1)
 
     if levee_investment_total >= levee_threshold_with_noise:
         current_levee_level = prev_levee_level + levee_level_increment

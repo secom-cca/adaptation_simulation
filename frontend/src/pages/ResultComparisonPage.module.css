@@ -227,10 +227,23 @@
 .participantRow span { font-variant-numeric: tabular-nums; color: var(--color-text-primary); }
 .participantRow em { display: block; margin-top: 4px; color: var(--color-accent); font-size: 10px; font-style: normal; font-weight: 800; }
 
-.pathwayPanel { margin-top: 18px; padding-top: 20px; border-top: 1px solid rgba(31,44,60,.12); }
-.pathwayPanelHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
-.pathwayPanelHeader h2 { margin: 5px 0 0; color: var(--color-text-primary); font-size: 21px; }
-.pathwayPanelHeader button { padding: 8px 13px; border: 1px solid rgba(61,107,143,.28); border-radius: 6px; background: white; color: var(--color-accent); font-weight: 900; cursor: pointer; }
+.pathwayDialog {
+  width: min(1440px, calc(100% - 28px));
+  max-width: none;
+  max-height: calc(100dvh - 28px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  box-shadow: 0 20px 70px rgba(31,44,60,.26);
+}
+.pathwayDialog::backdrop { background: rgba(23,36,47,.52); }
+.pathwayDialogBody { padding: clamp(12px, 2vw, 24px); }
+.pathwayDialogHeader { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.pathwayDialogHeader h2 { margin: 0; font-size: clamp(16px, 2vw, 23px); overflow-wrap: anywhere; }
+.pathwayDialogHeader button { flex-shrink: 0; padding: 8px 13px; border: 1px solid var(--color-border); border-radius: 6px; background: white; color: var(--color-accent); font-weight: 900; cursor: pointer; }
 
 .sectionTitle {
   display: flex;
@@ -371,3 +384,4 @@
   .metricList,
   .groupCard .metricList { grid-template-columns: 1fr 1fr; }
 }
+.customNote { margin: 8px 0 0; color: var(--color-text-secondary); font-size: 12px; }

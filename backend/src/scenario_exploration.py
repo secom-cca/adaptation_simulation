@@ -303,10 +303,11 @@ def exploration_snapshot_path(mode: str, rcp_value: float) -> Path:
 
 
 @lru_cache(maxsize=12)
-def explore_scenarios(mode: str, rcp_value: float) -> Dict[str, Any]:
+def explore_scenarios(mode: str, rcp_value: float, overrides: tuple[tuple[str, float], ...] = ()) -> Dict[str, Any]:
     safe_mode, selected_rcp = _exploration_conditions(mode, rcp_value)
     params = DEFAULT_PARAMS.copy()
     params.update(rcp_climate_params[selected_rcp])
+    params.update(overrides)
     packages = _packages_for_mode(safe_mode)
 
     nodes = [{

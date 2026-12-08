@@ -174,23 +174,8 @@ function averagedRowForTargetYear(rows = [], targetYear) {
     'Crop Yield': cropYieldAverage,
     'Ecosystem Level': ecosystemAverage,
 
-    // 洪水被害は当該25年間の累計
-    'Flood Damage JPY': floodDamageCumulative,
-
     // Flood Damage は JPY が主に使われるので、換算値として保持
     'Flood Damage': floodDamageCumulative / 150,
-
-    // 農作物生産高・生態系は当該25年間の平均
-    'Crop Yield': averageMetric(
-      periodRows,
-      'Crop Yield',
-      Number(nearest?.['Crop Yield']) || 0,
-    ),
-    'Ecosystem Level': averageMetric(
-      periodRows,
-      'Ecosystem Level',
-      Number(nearest?.['Ecosystem Level']) || 0,
-    ),
   }
 }
 

@@ -3,6 +3,8 @@
   height: 100dvh;
   overflow-y: auto;
   padding: 0;
+  display: flex;
+  flex-direction: column;
   background:
     radial-gradient(circle at 20% 0%, rgba(74, 140, 92, 0.10), transparent 30%),
     radial-gradient(circle at 85% 12%, rgba(61, 107, 143, 0.10), transparent 34%),
@@ -10,21 +12,23 @@
 }
 
 .content {
-  width: min(1440px, calc(100% - 32px));
-  margin: 0 auto;
-  padding: 16px 0 28px;
+  width: 100%;
+  min-width: 0;
+  flex: 1 0 auto;
+  padding: 10px clamp(8px, 0.75vw, 16px) 14px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .resultHeading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .methodNote { margin: 0; color: var(--color-text-secondary); line-height: 1.45; font-size: 11px; }
-.metricsLayout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.metricSection { min-width: 0; padding: 10px; border-radius: 16px; background: rgba(255,255,255,.92); border: 1px solid rgba(84,103,120,.14); box-shadow: 0 8px 22px rgba(42,56,70,.09); }
+.metricsLayout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1 0 auto; gap: 8px; }
+.metricSection { display: flex; flex-direction: column; min-width: 0; padding: 8px; border-radius: 16px; background: rgba(255,255,255,.92); border: 1px solid rgba(84,103,120,.14); box-shadow: 0 8px 22px rgba(42,56,70,.09); }
 .metricWide { grid-column: auto; }
 .metricSection h2 { margin: 0 0 2px; font-size: 15px; }
-.chartPanel { width: 100%; height: 150px; min-height: 0; }
+.chartPanel { position: relative; width: 100%; flex: 1 0 150px; }
+.chartPanel > div { position: absolute; inset: 0; }
 .improvement { margin: 6px 0 12px; color: var(--color-accent); font-size: 12px; font-weight: 800; }
 .actualTable { display: grid; gap: 1px; background: rgba(84,103,120,.12); border-radius: 10px; overflow: hidden; }
 .actualHeader, .actualRow { display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 1px; }
@@ -567,12 +571,8 @@
 @media (max-width: 860px) {
   .metricsLayout { grid-template-columns: 1fr; }
   .metricWide { grid-column: auto; }
-  .content { width: min(calc(100% - 24px), 720px); padding-bottom: 44px; }
+  .chartPanel { flex-basis: clamp(170px, 32dvh, 280px); }
   .endingActions { grid-template-columns: 1fr; }
-
-  .content {
-    gap: 16px;
-  }
 
   .smallRadars,
   .stats,

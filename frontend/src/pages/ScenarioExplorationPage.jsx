@@ -13,6 +13,7 @@ import s from './ScenarioExplorationPage.module.css'
 import ResultTabs from '../components/ResultTabs/ResultTabs.jsx'
 import { useTranslation } from '../contexts/LanguageContext.jsx'
 import { POLICY_MANA_RULES } from '../data/budget.js'
+import { climateScenarioLabel } from '../data/climateScenarios.js'
 
 const PACKAGE_NAMES_EN = {
   '投資なし': 'No investment', '自然基盤重視': 'Nature-based', '堤防・移転重視': 'Levees and relocation',
@@ -251,7 +252,7 @@ function ThreeDOutcomeChart({ points, player, ranges, lang }) {
 
 export default function ScenarioExplorationPage({ sim, onSelectResultPage }) {
   const { lang } = useTranslation()
-  const { history = [], mode = 'team', rcpValue = 4.5 } = sim.gameState
+  const { history = [], mode = 'team', rcpValue = 4.5, modelOverrides } = sim.gameState
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -273,6 +274,7 @@ export default function ScenarioExplorationPage({ sim, onSelectResultPage }) {
       body: JSON.stringify({
         mode,
         rcp_value: rcpValue === 'composite' ? 4.5 : Number(rcpValue),
+        model_overrides: modelOverrides,
       }),
       signal: controller.signal,
     })
@@ -285,13 +287,13 @@ export default function ScenarioExplorationPage({ sim, onSelectResultPage }) {
         setSelectedId(String(result.pareto_scenarios?.[0]?.id ?? ''))
       })
       .catch(err => {
-        if (err.name !== 'AbortError') setError(err.message || (lang === 'ja' ? '探索結果を取得できませんでした。' : 'Could not load exploration results.'))
+        if (err.name !== 'AbortError') setError(err.message || String(err))
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [lang, mode, rcpValue])
+  }, [mode, rcpValue, modelOverrides])
 
   const selectedScenario = data?.pareto_scenarios?.find(item => String(item.id) === selectedId)
   const xMetric = chartMetric(xMetricKey, lang)
@@ -336,7 +338,7 @@ export default function ScenarioExplorationPage({ sim, onSelectResultPage }) {
             <section className={s.methodCard}>
               <strong>{lang === 'ja' ? `${data.package_count}種類の代表政策 × 3ターン：${data.scenario_count.toLocaleString()}経路を全探索` : `${data.package_count} representative policies × 3 turns: ${data.scenario_count.toLocaleString()} pathways explored`}</strong>
               <p>{lang === 'ja' ? '各ターンの予算減少や政策上限も反映しています。点単位の全配分はチームモードで理論上約32億経路になるため、この画面では意味の異なる代表政策パッケージの全順列を比較しています。' : 'The search accounts for declining budgets and policy limits in each turn. Because point-by-point allocations would create roughly 3.2 billion pathways in team mode, this view compares every sequence of distinct representative policy packages.'}</p>
-              <span>RCP{data.rcp_value} · {lang === 'ja' ? `パレート解 ${data.pareto_count}件` : `${data.pareto_count} Pareto solutions`}</span>
+              <span>{climateScenarioLabel(data.rcp_value)} · {lang === 'ja' ? `パレート解 ${data.pareto_count}件` : `${data.pareto_count} Pareto solutions`}</span>
             </section>
 
             <section className={s.rangeGrid}>

@@ -17,7 +17,27 @@
 .section h3 { margin: 17px 0 7px; font-size: 14px; }
 .section p { margin: 8px 0; color: var(--color-text-secondary); font-size: 12.5px; line-height: 1.8; }
 .section code { padding: 1px 4px; border-radius: 4px; background: rgba(61,107,143,.08); color: var(--color-accent); }
-.formula { margin: 8px 0; padding: 11px 14px; overflow-x: auto; border-left: 3px solid var(--color-accent); border-radius: 0 9px 9px 0; background: rgba(61,107,143,.07); color: #253d49; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.65; white-space: nowrap; }
+.formula { margin: 8px 0; padding: 12px 16px; overflow-x: auto; border-left: 3px solid var(--color-accent); border-radius: 0 9px 9px 0; background: rgba(61,107,143,.07); color: #253d49; }
+.formula math, .inlineSymbol { font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math, serif; }
+.formula math { font-size: clamp(15px, 1.2vw, 19px); text-align: left; }
+.variable { font-style: italic; }
+.parameterTable .parameterGroup th { padding-top: 13px; color: var(--color-accent); background: rgba(61,107,143,.10); }
+.equationBlock { margin-block: 16px; }
+.equationBlock h3 { margin: 0 0 5px; }
+.inlineSymbol { color: var(--color-accent); font-size: 1.08em; }
+.constants { margin-block: 16px; padding: 10px 14px; border-radius: 9px; background: rgba(61,107,143,.06); font-size: 13px; }
+.constants summary { cursor: pointer; font-weight: 700; }
+.constants dl { margin: 8px 0 0; }
+.constants dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(80px, auto); gap: 4px 12px; padding: 4px 0; }
+.constants dd { margin: 0; text-align: right; }
+.section .warning p { margin: 4px 0 0; color: inherit; }
+.source { display: block; margin-top: 9px; color: var(--color-text-secondary); overflow-wrap: anywhere; }
+.section button { padding: 7px 12px; border: 1px solid var(--color-accent); border-radius: 8px; background: white; color: var(--color-accent); cursor: pointer; }
+.section button[type="submit"] { background: var(--color-accent); color: white; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.parameterTable input { width: 105px; padding: 5px; border: 1px solid var(--color-border); border-radius: 5px; font: inherit; }
+.parameterTable small { display: block; margin-top: 3px; color: var(--color-text-secondary); }
+.parameterTable small.inputError { color: #b3402e; }
 .flow { margin: 15px 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; list-style: none; }
 .flow li { position: relative; padding: 11px; border-radius: 11px; background: rgba(74,140,92,.08); }
 .flow li:not(:last-child)::after { content: "›"; position: absolute; top: 50%; right: -7px; z-index: 2; transform: translateY(-50%); color: var(--color-accent); font-size: 18px; font-weight: 900; }
@@ -27,7 +47,7 @@
 .note { background: rgba(61,107,143,.07); color: var(--color-text-secondary); }
 .warning { background: rgba(190,144,42,.12); color: #71551c; }
 .tableWrap { width: 100%; margin: 12px 0; overflow-x: auto; }
-.parameterTable, .rcpTable, .policyTable { width: 100%; border-collapse: collapse; font-size: 11px; }
+.parameterTable, .rcpTable, .policyTable { width: 100%; border-collapse: collapse; font-size: 13px; }
 .parameterTable th, .parameterTable td, .rcpTable th, .rcpTable td, .policyTable th, .policyTable td { padding: 8px 10px; border-bottom: 1px solid rgba(84,103,120,.12); text-align: left; vertical-align: top; }
 .parameterTable th, .rcpTable th, .policyTable th { background: rgba(61,107,143,.06); color: var(--color-text-secondary); font-size: 10px; }
 .selectedRow { background: rgba(74,140,92,.11); }

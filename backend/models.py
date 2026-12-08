@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 from typing import List, Optional, Dict, Any
 
 class DecisionVar(BaseModel):
@@ -53,6 +53,22 @@ class BlockRaw(BaseModel):
     score: Dict[str, float]
     total_score: float
 
+class ModelOverrides(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    runoff_coef: float | None = Field(None, ge=0, le=1)
+    necessary_water_for_crops: float | None = Field(None, ge=1, le=2000)
+    agricultural_return_flow_ratio: float | None = Field(None, ge=0, le=1)
+    forest_degradation_rate: float | None = Field(None, ge=0, le=0.05)
+    forest_flood_reduction_coef: float | None = Field(None, ge=0, le=2)
+    forest_water_retention_coef: float | None = Field(None, ge=0, le=5)
+    max_potential_yield: float | None = Field(None, ge=1000, le=10000)
+    paddy_dam_yield_coef: float | None = Field(None, ge=0, le=0.2)
+    flood_crop_damage_coef: float | None = Field(None, ge=0, le=0.00005)
+    flood_damage_coefficient: float | None = Field(None, ge=0, le=5000000)
+    levee_ecosystem_damage_coef: float | None = Field(None, ge=0, le=0.2)
+
+
 class SimulationRequest(BaseModel):
     user_name: str
     scenario_name: str
@@ -60,6 +76,7 @@ class SimulationRequest(BaseModel):
     decision_vars: List[DecisionVar] = []
     num_simulations: int = 100
     current_year_index_seq: CurrentValues
+    model_overrides: ModelOverrides = Field(default_factory=ModelOverrides)
 
 class SimulationResponse(BaseModel):
     scenario_name: str
@@ -78,6 +95,7 @@ class CompareResponse(BaseModel):
 class ScenarioExplorationRequest(BaseModel):
     mode: str = "team"
     rcp_value: float = 4.5
+    model_overrides: ModelOverrides = Field(default_factory=ModelOverrides)
 
 
 class IntermediateEvaluationRequest(BaseModel):

@@ -2,6 +2,7 @@
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
 import { useTranslation } from '../../contexts/LanguageContext.jsx'
 import { CHART_KEYS, fmtY } from '../../data/indicators.js'
+import { climateScenarioLabel } from '../../data/climateScenarios.js'
 import { getEnglishResidents } from '../../data/residentVoices.js'
 import s from './DetailPanel.module.css'
 
@@ -74,8 +75,8 @@ export default function DetailPanel({
           />
           <Line type="monotone" dataKey="value" stroke={activeIndicator?.color ?? '#888'}
             name={scenarioLabel} strokeWidth={3} dot={false} activeDot={{ r: 4 }} />
-          {rcpValue === 'composite' && <Line type="monotone" dataKey="low" name="RCP1.9" stroke="#6f9fc8" strokeWidth={1.5} strokeDasharray="5 4" dot={false} />}
-          {rcpValue === 'composite' && <Line type="monotone" dataKey="high" name="RCP8.5" stroke="#c77a68" strokeWidth={1.5} strokeDasharray="5 4" dot={false} />}
+          {rcpValue === 'composite' && <Line type="monotone" dataKey="low" name={climateScenarioLabel(1.9)} stroke="#6f9fc8" strokeWidth={1.5} strokeDasharray="5 4" dot={false} />}
+          {rcpValue === 'composite' && <Line type="monotone" dataKey="high" name={climateScenarioLabel(8.5)} stroke="#c77a68" strokeWidth={1.5} strokeDasharray="5 4" dot={false} />}
         </LineChart>
       </ResponsiveContainer>
     )
@@ -91,7 +92,7 @@ export default function DetailPanel({
     crop: latestRows.length ? latestRows.reduce((sum, row) => sum + (Number(row['Crop Yield']) || 0), 0) / latestRows.length : 0,
     ecosystem: latestRows.length ? latestRows.reduce((sum, row) => sum + (Number(row['Ecosystem Level']) || 0), 0) / latestRows.length : 0,
   }
-  const scenarioLabel = rcpValue === 'composite' ? 'RCP4.5' : `RCP${rcpValue}`
+  const scenarioLabel = climateScenarioLabel(rcpValue)
   return (
     <div className={`${s.grid} ${rightInset ? s.withRightInset : ''}`}>
       <div className={s.cell}>

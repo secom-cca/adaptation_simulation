@@ -34,7 +34,7 @@ function periodLabel(entry, index) {
   return `${year}–${year + 24}`
 }
 
-export default function DecisionPathwayMap({ policyHistory = [], userName = 'Guest' }) {
+export default function DecisionPathwayMap({ policyHistory = [], userName = 'Guest', showHeading = true }) {
   const { t, lang } = useTranslation()
   const turns = useMemo(() => Array.from({ length: 3 }, (_, index) => policyHistory[index] ?? null), [policyHistory])
   const turnTotals = useMemo(
@@ -49,9 +49,9 @@ export default function DecisionPathwayMap({ policyHistory = [], userName = 'Gue
   return (
     <div className={s.embedded}>
         <section className={s.mapCard}>
-          <div className={s.mapHeading}>
+          {showHeading && <div className={s.mapHeading}>
             <div><span>{t('ending.pathway.eyebrow')}</span><h2>{t('ending.pathway.title').replace('{name}', userName || 'Guest')}</h2></div>
-          </div>
+          </div>}
           <div className={s.mapScroller} tabIndex="0" aria-label={lang === 'ja' ? '政策経路図。横方向にスクロールできます' : 'Policy pathway map. Scroll horizontally to view.'}>
             <svg className={s.map} viewBox={`0 0 ${MAP.width} ${MAP.height}`} role="img" aria-labelledby="pathway-title pathway-desc">
               <title id="pathway-title">{lang === 'ja' ? '2026年から2100年までの政策投資メトロマップ' : 'Policy investment pathway map, 2026–2100'}</title>

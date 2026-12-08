@@ -1,16 +1,18 @@
 .page {
-  height: 100vh;
+  height: 100dvh;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
   background: var(--color-bg);
 }
 
 .card {
+  margin: auto;
+  flex-shrink: 0;
   background: var(--color-surface);
   border-radius: var(--radius-lg);
   padding: 40px 48px;
-  width: 580px;
+  width: min(580px, 100%);
   box-shadow: var(--shadow-panel);
   display: flex;
   flex-direction: column;
@@ -122,9 +124,11 @@
 .modeDesc { font-size: 11px; color: var(--color-text-secondary); text-align: center; }
 
 .rcpRow {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
   gap: 6px;
 }
+
 
 .rcpBtn {
   flex: 1;

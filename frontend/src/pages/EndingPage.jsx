@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useTranslation } from '../contexts/LanguageContext.jsx'
+import { climateScenarioLabel } from '../data/climateScenarios.js'
 import { buildYearSnapshots, finalScores, round1 } from '../data/resultScores.js'
 import DecisionPathwayMap from './DecisionPathwayPage.jsx'
 import ResultTabs from '../components/ResultTabs/ResultTabs.jsx'
@@ -17,10 +18,10 @@ function fmtValue(metric, value, lang = 'ja') {
   const n = Number(value) || 0
   return metric.key === 'flood' ? (lang === 'ja' ? `${Math.round(n).toLocaleString()} 円` : `¥${Math.round(n).toLocaleString('en-US')}`) : round1(n).toLocaleString()
 }
-function comparisonPayload({ userName, mode, rcpValue, history, currentClimateHistory, policyHistory }) {
+function comparisonPayload({ userName, mode, rcpValue, history, currentClimateHistory, policyHistory, modelOverrides }) {
   const snapshots = buildYearSnapshots(history, currentClimateHistory)
   const summary = finalScores(history, currentClimateHistory)
-  const payload = { user_name: userName || 'Guest', mode, rcp_scenario: String(rcpValue), total_score: round1(summary.totalScore), flood_damage_score: round1(summary.floodScore), crop_production_score: round1(summary.cropScore), ecosystem_score: round1(summary.ecosystemScore) }
+  const payload = { user_name: userName || 'Guest', mode, rcp_scenario: String(rcpValue), model_overrides: modelOverrides ?? {}, total_score: round1(summary.totalScore), flood_damage_score: round1(summary.floodScore), crop_production_score: round1(summary.cropScore), ecosystem_score: round1(summary.ecosystemScore) }
   snapshots.forEach(x => { payload[`metrics_${x.year}`] = x.metrics; payload[`scores_${x.year}`] = { flood_damage_score: round1(x.scores.floodScore), crop_production_score: round1(x.scores.cropScore), ecosystem_score: round1(x.scores.ecosystemScore), total_score: round1(x.scores.totalScore) } })
   policyHistory.slice(0, 3).forEach((entry, i) => { payload[`turn_${i + 1}_policy_points`] = entry.sliders || {} })
   return payload
@@ -46,20 +47,20 @@ function MetricSection({ metric, player, rcp, scenarioLabel, t, lang }) {
 
 export default function EndingPage({ sim, onOpenSurvey, onRetryExport, onSelectResultPage }) {
   const { t, lang } = useTranslation()
-  const { history = [], baselineHistory = [], currentClimateHistory = [], userName, mode, rcpValue, policyHistory = [], exportDone, exportError, exportFilename, surveySubmitted } = sim.gameState
-  const scenarioLabel = rcpValue === 'composite' ? (lang === 'ja' ? 'RCP4.5（複合）' : 'RCP4.5 (composite)') : `RCP${rcpValue}`
+  const { history = [], baselineHistory = [], currentClimateHistory = [], userName, mode, rcpValue, policyHistory = [], exportDone, exportError, exportFilename, modelOverrides } = sim.gameState
+  const scenarioLabel = climateScenarioLabel(rcpValue) + (rcpValue === 'composite' ? (lang === 'ja' ? '（複合）' : ' (combined)') : '')
   const saved = useRef(false)
   const player = useMemo(() => buildYearSnapshots(history, currentClimateHistory), [history, currentClimateHistory])
   const rcp = useMemo(() => buildYearSnapshots(baselineHistory, currentClimateHistory), [baselineHistory, currentClimateHistory])
   useEffect(() => {
     if (!history.length || saved.current) return
     saved.current = true
-    fetch(`${API}/comparison-results`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(comparisonPayload({ userName, mode, rcpValue, history, currentClimateHistory, policyHistory })) }).catch(() => {})
-  }, [history, currentClimateHistory, mode, policyHistory, rcpValue, userName])
+    fetch(`${API}/comparison-results`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(comparisonPayload({ userName, mode, rcpValue, history, currentClimateHistory, policyHistory, modelOverrides })) }).catch(() => {})
+  }, [history, currentClimateHistory, mode, policyHistory, rcpValue, userName, modelOverrides])
   return <div className={s.page}>
-    <ResultTabs active="ending" onSelect={onSelectResultPage} />
+    <ResultTabs active="ending" onSelect={onSelectResultPage} onOpenSurvey={onOpenSurvey} />
     <div className={s.content}>
-    <div className={s.resultHeading}><div><div className={s.yearTag}>{t('ending.kicker')}</div><h1 className={s.headline}>{t('ending.headline').replace('{name}', userName || 'Guest')}</h1></div><button className={s.surveyBtn} onClick={onOpenSurvey} type="button">{surveySubmitted ? t('ending.survey.done') : t('ending.survey.short')}</button></div>
+    <div className={s.resultHeading}><div><div className={s.yearTag}>{t('ending.kicker')}</div><h1 className={s.headline}>{t('ending.headline').replace('{name}', userName || 'Guest')}</h1></div></div>
     <p className={s.methodNote}>{t('ending.method')}</p>
     <div className={s.metricsLayout}>{METRICS.map(metric => <MetricSection key={metric.key} metric={metric} player={player} rcp={rcp} scenarioLabel={scenarioLabel} t={t} lang={lang} />)}</div>
     <DecisionPathwayMap policyHistory={policyHistory} userName={userName || 'Guest'} />

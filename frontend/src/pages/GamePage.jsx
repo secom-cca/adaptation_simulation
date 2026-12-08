@@ -219,6 +219,7 @@ export default function GamePage({ sim }) {
   }, [])
 
   const handleAdvance = useCallback(() => {
+    if (showModelDetails) return
     const budgetRowsForSelection = buildBudgetRows(policyHistory, history, { year, sliders })
     const budgetRow = budgetRowsForSelection[budgetRowsForSelection.length - 1]
     const safeSliders = { ...sliders }
@@ -230,7 +231,7 @@ export default function GamePage({ sim }) {
     }
 
     advanceCycle(safeSliders)
-  }, [advanceCycle, history, policyHistory, sliders, year])
+  }, [advanceCycle, history, policyHistory, showModelDetails, sliders, year])
 
   // WebSocket 受信設定（カメラからのスライダー値反映）
   // 本番（ALB 等）では接続しない。ローカル展示は localhost、または VITE_ENABLE_CAMERA_WS=true。
@@ -481,7 +482,12 @@ export default function GamePage({ sim }) {
       />
 
       {showModelDetails && (
-        <ModelDetails rcpValue={rcpValue} onClose={handleModelDetailsClose} />
+        <ModelDetails
+          rcpValue={rcpValue}
+          modelOverrides={gameState.modelOverrides}
+          onSave={gameState.modelLocked ? undefined : sim.saveModelOverrides}
+          onClose={handleModelDetailsClose}
+        />
       )}
     </div>
   )

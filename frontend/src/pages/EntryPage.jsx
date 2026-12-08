@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useTranslation } from '../contexts/LanguageContext.jsx'
 import { getResearchEthics } from '../data/researchEthics.js'
+import { CLIMATE_SCENARIOS, climateScenarioLabel } from '../data/climateScenarios.js'
 import {
   beginEntryLogging,
   emit,
@@ -8,10 +9,10 @@ import {
 } from '../logging/operationLog.js'
 import s from './EntryPage.module.css'
 
-const RCP_OPTIONS = [1.9, 4.5, 8.5, 'composite']
+const START_SCENARIOS = [...CLIMATE_SCENARIOS, 'composite']
 
 function pickRandomRcp() {
-  return RCP_OPTIONS[Math.floor(Math.random() * RCP_OPTIONS.length)]
+  return START_SCENARIOS[Math.floor(Math.random() * START_SCENARIOS.length)]
 }
 
 export default function EntryPage({ onStart, onEthicsEvent }) {
@@ -40,12 +41,9 @@ export default function EntryPage({ onStart, onEthicsEvent }) {
     { value: 'downstream', nameKey: 'entry.downstream.name', descKey: 'entry.downstream.desc' },
     { value: 'team',       nameKey: 'entry.team.name', descKey: 'entry.team.desc' },
   ]
-  const scenarios = [
-    { value: 1.9, label: 'RCP1.9', desc: lang === 'ja' ? '強い緩和' : 'Strong mitigation' },
-    { value: 4.5, label: 'RCP4.5', desc: lang === 'ja' ? '中間' : 'Intermediate emissions' },
-    { value: 8.5, label: 'RCP8.5', desc: lang === 'ja' ? '非常に高い排出' : 'Very high emissions' },
-    { value: 'composite', label: lang === 'ja' ? '複合シナリオ' : 'Combined scenario', desc: lang === 'ja' ? '3つのRCPを比較表示' : 'Compare all three RCPs' },
-  ]
+  const scenarios = START_SCENARIOS.map(value => value === 'composite'
+    ? { value, label: t('entry.climate.composite'), desc: t('entry.climate.composite.desc') }
+    : { value, label: climateScenarioLabel(value), desc: t(`rcp.${value.toFixed(1)}.desc`) })
 
   function handleConsentChange(checked) {
     setEthicsConsent(checked)

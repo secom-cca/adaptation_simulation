@@ -255,6 +255,7 @@ export function confirmSessionStart({
     team_name: teamName || '',
     mode,
     rcp: rcpValue,
+    model_overrides: {},
     ethics_consent: true,
     ethics_consent_at: ethicsConsentAt || startedAt,
     client_started_at: startedAt,
@@ -272,6 +273,12 @@ export function confirmSessionStart({
   })
   emit('phase_enter', { phase: 'game' }, { source: 'system' })
   return getSessionMeta()
+}
+
+export function lockModelSettings(overrides) {
+  if (!sessionMeta) return
+  sessionMeta = { ...sessionMeta, model_overrides: { ...overrides } }
+  emit('model_settings_locked', { model_overrides: sessionMeta.model_overrides })
 }
 
 export function buildExportFilename(meta = sessionMeta, date = new Date()) {

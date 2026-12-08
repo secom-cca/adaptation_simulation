@@ -12,6 +12,7 @@ import {
 import { formatJpyInline } from '../utils/formatJpy'
 import {
   confirmSessionStart,
+  lockModelSettings,
   emit,
   exportSessionJson,
   isExportDone,
@@ -152,7 +153,7 @@ function extractState(prev, row) {
 }
 
 // Run 25 sequential simulation years and accumulate results
-async function advance25Years({ currentValues, sliders, year, scenarioName, userName, rcpValue, policyHistory, history }) {
+async function advance25Years({ currentValues, sliders, year, scenarioName, userName, rcpValue, policyHistory, history, modelOverrides }) {
   let state = { ...currentValues }
   const yearlyResults = []
   const budgetRows = buildBudgetRows(policyHistory, history, { year, sliders })
@@ -169,6 +170,7 @@ async function advance25Years({ currentValues, sliders, year, scenarioName, user
         scenario_name: scenarioName,
         mode: 'Sequential Decision-Making Mode',
         decision_vars: [decisionVar],
+        model_overrides: modelOverrides,
         num_simulations: 1,
         current_year_index_seq: {
           ...state,
@@ -431,6 +433,8 @@ export function useSimulation() {
     teamName: '',
     mode: 'upstream',     // 'upstream' | 'downstream' | 'both'
     rcpValue: 4.5,
+    modelOverrides: {},
+    modelLocked: false,
     currentValues: INITIAL_VALUES,
     baselineValues: INITIAL_VALUES,
     history: [],          // [{year, ...indicators}] accumulated across all cycles
@@ -476,9 +480,11 @@ export function useSimulation() {
   const advancingSlidersRef = useRef(null)
   const advancingMetaRef = useRef(null)
   const advanceRequestIdRef = useRef(0)
+  const modelSettingsRef = useRef({ overrides: {}, locked: false })
 
   const startGame = useCallback(({ userName, teamName, mode, rcpValue, ethicsConsentAt }) => {
     const order = []
+    modelSettingsRef.current = { overrides: {}, locked: false }
     void wakeGpu()
     confirmSessionStart({
       userName,
@@ -494,6 +500,8 @@ export function useSimulation() {
       teamName,
       mode,
       rcpValue,
+      modelOverrides: {},
+      modelLocked: false,
       currentValues: INITIAL_VALUES,
       baselineValues: INITIAL_VALUES,
       history: [],
@@ -533,6 +541,13 @@ export function useSimulation() {
       advanceResultReady: false,
     }))
   }, [])
+
+  const saveModelOverrides = useCallback((values) => {
+    if (gameState.phase !== 'game' || modelSettingsRef.current.locked) return
+    const overrides = { ...values }
+    modelSettingsRef.current.overrides = overrides
+    setGameState(previous => ({ ...previous, modelOverrides: overrides }))
+  }, [gameState.phase])
 
   const tryCommitAdvance = useCallback(() => {
     if (!intentSurveySubmittedRef.current || !pendingAdvanceRef.current) return
@@ -655,6 +670,13 @@ export function useSimulation() {
 
   const advanceCycle = useCallback(async (sliders) => {
     const s = gameState
+    if (s.phase !== 'game' || s.loading) return
+    const settings = modelSettingsRef.current
+    if (!settings.locked) {
+      settings.locked = true
+      lockModelSettings(settings.overrides)
+    }
+    const modelOverrides = settings.overrides
     const requestId = ++advanceRequestIdRef.current
     intentSurveySubmittedRef.current = false
     pendingAdvanceRef.current = null
@@ -678,6 +700,7 @@ export function useSimulation() {
 
     setGameState(prev => ({
       ...prev,
+      modelLocked: true,
       loading: true,
       error: null,
       intentSurveyOpen: true,
@@ -708,6 +731,7 @@ export function useSimulation() {
           scenarioName: `${s.userName}_${s.mode}_cycle${s.cycle}`,
           userName: s.userName,
           rcpValue: selectedRcp,
+          modelOverrides,
           policyHistory: s.policyHistory ?? [],
           history: s.history ?? [],
         }),
@@ -718,6 +742,7 @@ export function useSimulation() {
           scenarioName: `${s.userName}_baseline_cycle${s.cycle}`,
           userName: s.userName,
           rcpValue: selectedRcp,
+          modelOverrides,
           policyHistory: [],
           history: s.baselineHistory ?? [],
         }),
@@ -728,6 +753,7 @@ export function useSimulation() {
           scenarioName: `${s.userName}_current_climate_cycle${s.cycle}`,
           userName: s.userName,
           rcpValue: 0,
+          modelOverrides,
           policyHistory: [],
           history: s.currentClimateHistory ?? [],
         }),
@@ -738,6 +764,7 @@ export function useSimulation() {
           scenarioName: `${s.userName}_sensitivity_${rcp}_cycle${s.cycle}`,
           userName: s.userName,
           rcpValue: rcp,
+          modelOverrides,
           policyHistory: s.policyHistory ?? [],
           history: s.sensitivityHistories?.[rcp] ?? [],
         })),
@@ -1141,6 +1168,7 @@ export function useSimulation() {
     gameState,
     startGame,
     advanceCycle,
+    saveModelOverrides,
     submitIntentSurvey,
     cancelIntentSurvey,
     dismissReport,
@@ -1326,7 +1354,7 @@ function buildPolicyStartEvents(sliders = {}, policyHistory = []) {
       metric: 'projected_paddy_area_ha',
       value: paddyAreaHa,
       title: '田んぼダムを開始しました',
-      message: `この25年で約${paddyAreaHa.toLocaleString()}ha、貯留効果は約${paddyLevelMm.toFixed(1)}mm分増えます。1ポイントあたり約333ha、180mm豪雨の越流水を約2%減らし、農作物生産には最大1%程度の小さな負担があります。`,
+      message: `この25年で約${paddyAreaHa.toLocaleString()}ha、貯留効果は約${paddyLevelMm.toFixed(1)}mm分増えます。収量への影響は、導入面積と設定した最大収量損失率で決まります。`,
     },
     capacity_building_cost: {
       id: 'resident_capacity_started',

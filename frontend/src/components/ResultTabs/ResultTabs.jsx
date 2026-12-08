@@ -10,7 +10,7 @@ const TABS = [
   ['comparison', 'results.tabs.compare'],
 ]
 
-export default function ResultTabs({ active, onSelect }) {
+export default function ResultTabs({ active, onSelect, onOpenSurvey }) {
   const { t, lang, toggle } = useTranslation()
 
   return (
@@ -40,6 +40,7 @@ export default function ResultTabs({ active, onSelect }) {
       >
         {lang === 'ja' ? 'EN' : '日本語'}
       </button>
+      {onOpenSurvey && <button type="button" className={s.finish} onClick={onOpenSurvey}>{t('ending.survey.short')}</button>}
     </nav>
   )
 }

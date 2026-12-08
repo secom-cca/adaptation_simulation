@@ -1,4 +1,5 @@
 import io
+import json
 import logging
 import os
 import sys
@@ -9,6 +10,7 @@ sys.path.append(str(Path(__file__).parent / "src"))
 from fastapi import FastAPI, HTTPException, Body, Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response, StreamingResponse
+from pydantic import ValidationError
 from botocore.exceptions import ClientError
 import pandas as pd
 import numpy as np
@@ -26,6 +28,7 @@ from models import (
     IntermediateEvaluationRequest, IntermediateEvaluationResponse,
     ResidentCouncilResponse, ResidentInterviewRequest, ResidentInterviewResponse,
     ScenarioExplorationRequest,
+    ModelOverrides,
 )
 from intermediate_evaluation import generate_intermediate_evaluation
 from resident_council import generate_resident_council, generate_resident_interview
@@ -97,6 +100,25 @@ def get_policy_config():
         "EVENT_THRESHOLDS": EVENT_THRESHOLDS,
     })
 
+@app.get("/model-parameters")
+def get_model_parameters():
+    fields = ModelOverrides.model_json_schema()["properties"]
+    climate_keys = ("temp_trend", "extreme_precip_freq_trend", "extreme_precip_intensity_trend")
+    return {
+        "ranges": {
+            name: {"min": field["anyOf"][0]["minimum"], "max": field["anyOf"][0]["maximum"]}
+            for name, field in fields.items()
+        },
+        "defaults": {
+            name: DEFAULT_PARAMS[name] for name in fields
+        },
+        "climate_presets": {
+            str(scenario): {name: rcp_climate_params[scenario][name] for name in climate_keys}
+            for scenario in (1.9, 4.5, 8.5)
+        },
+    }
+
+
 @app.post("/simulate", response_model=SimulationResponse)
 def run_simulation(req: SimulationRequest):
     scenario_name = req.scenario_name
@@ -115,6 +137,7 @@ def run_simulation(req: SimulationRequest):
     
     rcp_param = rcp_climate_params[closest_rcp]
     params.update(rcp_param)
+    params.update(req.model_overrides.model_dump(exclude_none=True))
     
 
     all_df = pd.DataFrame()
@@ -317,6 +340,9 @@ def list_scenarios():
 
 @app.post("/scenario-exploration")
 def run_scenario_exploration(req: ScenarioExplorationRequest):
+    overrides = req.model_overrides.model_dump(exclude_none=True)
+    if overrides:
+        return _json_safe(explore_scenarios(req.mode, req.rcp_value, tuple(sorted(overrides.items()))))
     snapshot = exploration_snapshot_path(req.mode, req.rcp_value)
     try:
         data = snapshot.read_bytes()
@@ -369,11 +395,22 @@ def save_comparison_result(result: Dict[str, Any] = Body(...)):
     if missing:
         raise HTTPException(status_code=400, detail=f"Missing fields: {', '.join(missing)}")
 
+    try:
+        overrides = ModelOverrides.model_validate(result.get("model_overrides", {}))
+    except ValidationError as exc:
+        raise HTTPException(status_code=422, detail="Invalid model overrides.") from exc
+    changed_parameters = {
+        key: value for key, value in overrides.model_dump(exclude_none=True).items()
+        if value != DEFAULT_PARAMS[key]
+    }
+
     COMPARISON_RESULTS_FILE.parent.mkdir(parents=True, exist_ok=True)
     row = {
         "user_name": str(result.get("user_name") or "Guest"),
         "mode": str(result.get("mode") or ""),
         "rcp_scenario": str(result.get("rcp_scenario") or "4.5"),
+        "model_version": str(result.get("model_version") or "legacy"),
+        "model_overrides": json.dumps(changed_parameters),
         # MayFest 2026: ranking uses the three radar scores and their simple average.
         "total_score": float(result.get("total_score") or 0),
         "flood_damage_score": float(result.get("flood_damage_score") or 0),

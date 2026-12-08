@@ -19,7 +19,7 @@ POLICY_LABELS = {
     "agricultural_RnD_cost": "高温耐性品種",
     "capacity_building_cost": "防災訓練・啓発",
     "transportation_invest": "交通投資",
-    "cp_climate_params": "RCPシナリオ",
+    "cp_climate_params": "気候シナリオ（SSPプリセットの放射強制力水準）",
 }
 
 POLICY_UNITS = {
