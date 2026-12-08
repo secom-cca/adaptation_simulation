@@ -1,6 +1,6 @@
 /** Post-play survey (~3 min). */
 
-export const SURVEY_VERSION = 11
+export const SURVEY_VERSION = 12
 
 /**
  * Question keys become answers object keys.
@@ -196,35 +196,13 @@ export const SURVEY_QUESTIONS = [
     maxLength: 500,
   },
   {
-    id: 'learning_free_text',
+    id: 'overall_feedback',
     type: 'text',
     required: false,
-    research_tags: ['learning'],
+    research_tags: ['learning', 'feedback'],
     label: {
-      ja: '学んだことや気づきがあれば、書いてください（任意）',
-      en: 'Please share anything you learned or noticed. (Optional)',
-    },
-    maxLength: 500,
-  },
-  {
-    id: 'game_impression',
-    type: 'text',
-    required: false,
-    research_tags: ['feedback'],
-    label: {
-      ja: 'このゲームに対する感想（任意）',
-      en: 'What did you think of this game? (Optional)',
-    },
-    maxLength: 500,
-  },
-  {
-    id: 'other_comments',
-    type: 'text',
-    required: false,
-    research_tags: ['feedback'],
-    label: {
-      ja: 'その他・何かあれば（任意）',
-      en: 'Is there anything else you would like to add? (Optional)',
+      ja: 'この体験で学んだことや気づいたこと、ゲームの感想、その他のご意見があれば、自由にお書きください（任意）。',
+      en: 'Please share anything you learned or noticed, your impressions of the game, or any other comments. (Optional)',
     },
     maxLength: 500,
   },

@@ -38,7 +38,7 @@ POST_COLUMNS = [
     "prior_basin_flood_management_knowledge", "understood_policy_effects",
     "adaptation_can_reduce_disaster", "game_impression", "priority_indicators",
     "what_learned", "organizational_use_intent", "organizational_use",
-    "learning_free_text", "other_comments", "research_focus",
+    "learning_free_text", "other_comments", "overall_feedback", "research_focus",
 ]
 
 

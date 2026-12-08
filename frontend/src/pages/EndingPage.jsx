@@ -31,7 +31,7 @@ function comparisonPayload({ userName, mode, rcpValue, history, currentClimateHi
 function MetricSection({ metric, player, rcp, scenarioLabel, t, lang }) {
   const data = player.map((x, i) => ({ year: String(x.year), rcp: Number(rcp[i]?.metrics?.[metric.value]) || 0, player: Number(x.metrics[metric.value]) || 0 }))
   return <section className={`${s.metricSection} ${metric.key === 'flood' ? s.metricWide : ''}`}>
-    <h2>{t(metric.titleKey)}{metric.unit && <span className={s.metricUnit}> ({metric.unit})</span>}</h2>
+    <h2>{t(metric.titleKey)}</h2>
     <div className={s.chartPanel}><ResponsiveContainer width="100%" height="100%">
       <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: -12 }}>
         <CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="year" /><YAxis domain={[0, 'auto']} tickFormatter={v => metric.key === 'flood' ? `${Math.round(v / 1000000)}M` : v} />
