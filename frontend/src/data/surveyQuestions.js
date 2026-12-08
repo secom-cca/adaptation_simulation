@@ -1,6 +1,6 @@
 /** Post-play survey (~3 min). */
 
-export const SURVEY_VERSION = 9
+export const SURVEY_VERSION = 11
 
 /**
  * Question keys become answers object keys.
@@ -69,20 +69,6 @@ export const SURVEY_QUESTIONS = [
     likertLabels: {
       ja: { low: 'まったく知らなかった', high: 'よく知っていた' },
       en: { low: 'Not at all', high: 'Very familiar' },
-    },
-  },
-  {
-    id: 'adaptation_can_reduce_disaster',
-    type: 'likert5',
-    required: true,
-    research_tags: ['efficacy', 'learning'],
-    label: {
-      ja: '自治体の気候変動適応策によって、防災はできそうだと感じましたか？',
-      en: 'Did this experience make you feel that local climate adaptation measures can help reduce disaster risk?',
-    },
-    likertLabels: {
-      ja: { low: 'まったくそう思わない', high: '強くそう思う' },
-      en: { low: 'Strongly disagree', high: 'Strongly agree' },
     },
   },
   {
@@ -185,6 +171,31 @@ export const SURVEY_QUESTIONS = [
     ],
   },
   {
+    id: 'organizational_use_intent',
+    type: 'likert5',
+    required: false,
+    research_tags: ['organizational_use'],
+    label: {
+      ja: 'このようなゲームやワークショップを、ご自身の組織の意思決定やプロジェクトで活用したいと思いますか？（任意）',
+      en: 'Would you like to use a game or workshop like this for decision-making or projects in your organization? (Optional)',
+    },
+    likertLabels: {
+      ja: { low: 'まったく活用したいと思わない', high: 'ぜひ活用したい' },
+      en: { low: 'Not at all interested', high: 'Very interested' },
+    },
+  },
+  {
+    id: 'organizational_use',
+    type: 'text',
+    required: false,
+    research_tags: ['organizational_use', 'feedback'],
+    label: {
+      ja: 'ご自身の組織で、どのような場面や使い方が考えられますか？ 活用するうえで足りない点があれば、あわせて教えてください（任意）。',
+      en: 'In what situations and how might your organization use it? Please also tell us what, if anything, is missing. (Optional)',
+    },
+    maxLength: 500,
+  },
+  {
     id: 'learning_free_text',
     type: 'text',
     required: false,
@@ -243,15 +254,18 @@ export function buildSurveyPayload(answers) {
   return {
     version: SURVEY_VERSION,
     submitted_at: new Date().toISOString(),
-    answers: { ...answers },
+    answers: Object.fromEntries(SURVEY_QUESTIONS
+      .filter(({ id }) => Object.hasOwn(answers ?? {}, id))
+      .map(({ id }) => [id, answers[id]])),
     research_focus: [
       'participant_age_and_play_count',
       'prior_climate_adaptation_knowledge',
       'prior_basin_flood_management_knowledge',
-      'municipal_adaptation_and_disaster_prevention',
       'understood_policy_effects',
       'what_participants_learned',
       'priority_indicators',
+      'organizational_use_intent',
+      'organizational_use',
       'open_feedback',
     ],
   }

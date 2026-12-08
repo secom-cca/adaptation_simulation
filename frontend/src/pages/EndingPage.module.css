@@ -27,13 +27,10 @@
 .metricSection { display: flex; flex-direction: column; min-width: 0; padding: 8px; border-radius: 16px; background: rgba(255,255,255,.92); border: 1px solid rgba(84,103,120,.14); box-shadow: 0 8px 22px rgba(42,56,70,.09); }
 .metricWide { grid-column: auto; }
 .metricSection h2 { margin: 0 0 2px; font-size: 15px; }
+.metricUnit { color: var(--color-text-secondary); font-size: 0.82em; font-weight: 600; }
 .chartPanel { position: relative; width: 100%; flex: 1 0 150px; }
 .chartPanel > div { position: absolute; inset: 0; }
 .improvement { margin: 6px 0 12px; color: var(--color-accent); font-size: 12px; font-weight: 800; }
-.actualTable { display: grid; gap: 1px; background: rgba(84,103,120,.12); border-radius: 10px; overflow: hidden; }
-.actualHeader, .actualRow { display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 1px; }
-.actualHeader > *, .actualRow > * { padding: 5px 6px; background: white; font-size: 9px; overflow-wrap: anywhere; }
-.actualRow span:not(:first-child), .actualHeader strong:not(:first-child) { text-align: right; }
 
 .yearTag {
   width: fit-content;

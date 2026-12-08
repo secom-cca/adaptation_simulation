@@ -9,14 +9,15 @@ import s from './EndingPage.module.css'
 
 const API = import.meta.env.VITE_API_BASE || '/api'
 const METRICS = [
-  { key: 'flood', titleKey: 'ending.metric.flood', score: 'floodScore', value: 'floodDamageJpy' },
-  { key: 'crop', titleKey: 'ending.metric.crop', score: 'cropScore', value: 'cropYield' },
-  { key: 'eco', titleKey: 'ending.metric.eco', score: 'ecosystemScore', value: 'ecosystemLevel' },
+  { key: 'flood', titleKey: 'ending.metric.flood', value: 'floodDamageJpy' },
+  { key: 'crop', titleKey: 'ending.metric.crop', value: 'cropYield', unit: 'kg/ha' },
+  { key: 'eco', titleKey: 'ending.metric.eco', value: 'ecosystemLevel' },
 ]
 
 function fmtValue(metric, value, lang = 'ja') {
   const n = Number(value) || 0
-  return metric.key === 'flood' ? (lang === 'ja' ? `${Math.round(n).toLocaleString()} 円` : `¥${Math.round(n).toLocaleString('en-US')}`) : round1(n).toLocaleString()
+  if (metric.key === 'flood') return lang === 'ja' ? `${Math.round(n).toLocaleString()} 円` : `¥${Math.round(n).toLocaleString('en-US')}`
+  return round1(n).toLocaleString() + (metric.unit ? ` ${metric.unit}` : '')
 }
 function comparisonPayload({ userName, mode, rcpValue, history, currentClimateHistory, policyHistory, modelOverrides }) {
   const snapshots = buildYearSnapshots(history, currentClimateHistory)
@@ -30,7 +31,7 @@ function comparisonPayload({ userName, mode, rcpValue, history, currentClimateHi
 function MetricSection({ metric, player, rcp, scenarioLabel, t, lang }) {
   const data = player.map((x, i) => ({ year: String(x.year), rcp: Number(rcp[i]?.metrics?.[metric.value]) || 0, player: Number(x.metrics[metric.value]) || 0 }))
   return <section className={`${s.metricSection} ${metric.key === 'flood' ? s.metricWide : ''}`}>
-    <h2>{t(metric.titleKey)}</h2>
+    <h2>{t(metric.titleKey)}{metric.unit && <span className={s.metricUnit}> ({metric.unit})</span>}</h2>
     <div className={s.chartPanel}><ResponsiveContainer width="100%" height="100%">
       <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: -12 }}>
         <CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="year" /><YAxis domain={[0, 'auto']} tickFormatter={v => metric.key === 'flood' ? `${Math.round(v / 1000000)}M` : v} />
@@ -38,10 +39,6 @@ function MetricSection({ metric, player, rcp, scenarioLabel, t, lang }) {
         <Bar name={`${scenarioLabel} · ${t('ending.baseline')}`} dataKey="rcp" fill="#a98a64" radius={[5, 5, 0, 0]} /><Bar name={t('ending.yours')} dataKey="player" fill="#3d6b8f" radius={[5, 5, 0, 0]} />
       </BarChart>
     </ResponsiveContainer></div>
-    <div className={s.actualTable}>
-      <div className={s.actualHeader}><strong>{t('ending.score')}</strong>{player.map(x => <strong key={x.year}>{x.year}</strong>)}</div>
-      {[[`${scenarioLabel} · ${t('ending.baseline')}`, rcp], [t('ending.yours'), player]].map(([label, rows]) => <div className={s.actualRow} key={label}><span>{label}</span>{rows.map(x => <span key={x.year}>{round1(x.scores[metric.score])}</span>)}</div>)}
-    </div>
   </section>
 }
 

@@ -31,13 +31,14 @@ INTENT_COLUMNS = [
     "session_id", "user_name", "team_name", "client_started_at", "cycle", "year_range",
     "submitted_at", "version", "target_objectives", "free_text", "sliders",
 ]
-# play_count was added in post survey version 9; it stays empty for older answers.
+# Keep retired questions as columns so historical responses remain exportable.
 POST_COLUMNS = [
     "session_id", "user_name", "team_name", "client_started_at", "submitted_at", "version",
     "age_decade", "play_count", "prior_climate_adaptation_knowledge",
     "prior_basin_flood_management_knowledge", "understood_policy_effects",
     "adaptation_can_reduce_disaster", "game_impression", "priority_indicators",
-    "what_learned", "learning_free_text", "other_comments", "research_focus",
+    "what_learned", "organizational_use_intent", "organizational_use",
+    "learning_free_text", "other_comments", "research_focus",
 ]
 
 
