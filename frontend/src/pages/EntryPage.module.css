@@ -277,3 +277,13 @@
   cursor: pointer;
 }
 .modalClose:hover { opacity: 0.9; }
+
+@media (max-width: 600px) {
+  .page { padding: 12px; }
+  .card { padding: 24px 16px; }
+  .titleRow { gap: 8px; }
+  .title { font-size: 24px; }
+  .rcpRow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .input { min-width: 0; font-size: 16px; }
+  .modal { padding: 18px; }
+}

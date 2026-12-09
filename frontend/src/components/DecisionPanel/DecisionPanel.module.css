@@ -315,6 +315,7 @@
     inset: auto;
     width: 100%;
     height: clamp(390px, 55dvh, 560px);
+    flex-shrink: 0;
     border-left: 0;
     border-right: 0;
     border-radius: var(--radius-sm) var(--radius-sm) 0 0;
@@ -347,11 +348,14 @@
 
 @media (max-width: 600px) {
   .panel,
-  .teamPanel { height: 680px; }
+  .teamPanel { height: auto; overflow: visible; }
   .inner { padding-inline: 10px; }
   .heading { align-items: flex-start; flex-direction: column; gap: 1px; }
   .headerActions { align-items: stretch; flex-direction: column; }
   .budgetStrip { width: 100%; }
-  .policyDetail { grid-template-columns: 1fr; grid-template-rows: minmax(190px, auto) 240px; }
-  .advanceBtn { width: 100%; }
+  .policyTabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .policyTab { min-height: 44px; white-space: normal; overflow-wrap: anywhere; }
+  .policyDetail { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto clamp(150px, 50vw, 240px); }
+  .sliderPane { overflow: visible; }
+  .advanceBtn { width: 100%; min-height: 44px; }
 }

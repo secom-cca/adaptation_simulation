@@ -461,15 +461,15 @@
 
   .introOverlay {
     position: fixed;
-    overflow-y: auto;
+    overflow: hidden auto;
   }
 }
 
 @media (max-width: 900px) {
   .mainArea { min-height: auto; }
-  .mainArea.detailMode { min-height: 980px; }
-  .overviewGrid { grid-template-columns: 1fr; }
-  .sceneCard { min-height: 260px; aspect-ratio: 16 / 9; }
+  .mainArea.detailMode { min-height: 0; }
+  .overviewGrid { grid-template-columns: minmax(0, 1fr); }
+  .sceneCard { width: 100%; min-height: 260px; aspect-ratio: 16 / 9; }
   .rightStack { min-height: 360px; }
   .systemCard { min-height: 360px; }
   .introPriorities { grid-template-columns: 1fr; }

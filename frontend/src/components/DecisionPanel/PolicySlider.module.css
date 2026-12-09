@@ -172,3 +172,10 @@
     min-height: 0;
   }
 }
+
+@media (pointer: coarse) {
+  .slider { height: 36px; touch-action: pan-y; }
+  .track { top: 18px; }
+  .slider::-webkit-slider-thumb { width: 24px; height: 24px; }
+  .slider::-moz-range-thumb { width: 24px; height: 24px; }
+}

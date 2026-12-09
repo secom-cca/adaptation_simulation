@@ -917,11 +917,11 @@ export function useSimulation() {
 
   const openSurvey = useCallback(() => {
     emit('survey_opened', {})
-    emit('phase_leave', { phase: 'ending', next_phase: 'survey' }, { source: 'system' })
+    emit('phase_leave', { phase: gameState.phase, next_phase: 'survey' }, { source: 'system' })
     setLogContext({ phase: 'survey' })
     emit('phase_enter', { phase: 'survey' }, { source: 'system' })
     setGameState(s => ({ ...s, phase: 'survey' }))
-  }, [])
+  }, [gameState.phase])
 
   const submitSurvey = useCallback((answers) => {
     const payload = buildSurveyPayload(answers)
@@ -933,12 +933,12 @@ export function useSimulation() {
     }))
   }, [])
 
-  const cancelSurvey = useCallback(() => {
+  const cancelSurvey = useCallback((answers) => {
     emit('survey_cancelled', {})
     emit('phase_leave', { phase: 'survey', next_phase: 'ending' }, { source: 'system' })
     setLogContext({ phase: 'ending' })
     emit('phase_enter', { phase: 'ending' }, { source: 'system' })
-    setGameState(s => ({ ...s, phase: 'ending' }))
+    setGameState(s => ({ ...s, phase: 'ending', surveyAnswers: answers }))
   }, [])
 
   const dismissReport = useCallback(() => {

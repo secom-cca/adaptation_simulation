@@ -84,9 +84,15 @@
 .paretoSection select { max-width: 260px; padding: 9px 11px; border: 1px solid var(--color-border); border-radius: 10px; background: white; color: var(--color-text-primary); font-weight: 700; }
 
 @media (max-width: 900px) {
+  .page { min-height: 0; height: 100dvh; overflow: hidden auto; }
   .rangeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .representativeGrid { grid-template-columns: 1fr; }
   .pathMetrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (pointer: coarse) {
+  .threeDWrap svg { min-width: 0; touch-action: pan-y pinch-zoom; }
+  .cubeLabels text { font-size: 22px; }
 }
 
 @media (max-width: 620px) {

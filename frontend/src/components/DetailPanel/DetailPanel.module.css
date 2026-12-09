@@ -489,8 +489,12 @@
 
 @media (max-width: 900px) {
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(520px, auto) minmax(420px, auto);
     min-height: 980px;
   }
+
+  .llmBody,
+  .snsList { overflow: visible; flex: 1 0 auto; }
+  .periodSummary b { overflow-wrap: anywhere; }
 }

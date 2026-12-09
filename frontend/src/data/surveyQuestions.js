@@ -1,6 +1,6 @@
 /** Post-play survey (~3 min). */
 
-export const SURVEY_VERSION = 12
+export const SURVEY_VERSION = 13
 
 /**
  * Question keys become answers object keys.
@@ -25,6 +25,23 @@ export const SURVEY_QUESTIONS = [
       { value: '50s', label: { ja: '50代', en: '50s' } },
       { value: '60s_plus', label: { ja: '60代以上', en: '60+' } },
       { value: 'prefer_not', label: { ja: '答えたくない', en: 'Prefer not to say' } },
+    ],
+  },
+  {
+    id: 'affiliation',
+    type: 'single',
+    required: false,
+    research_tags: ['participant'],
+    label: {
+      ja: 'ご所属を教えてください（任意）',
+      en: 'What type of organization are you affiliated with? (Optional)',
+    },
+    options: [
+      { value: 'university_or_research', label: { ja: '大学・研究機関', en: 'University or research institution' } },
+      { value: 'local_government_environment', label: { ja: '地方自治体（環境部局）', en: 'Local government (environment department)' } },
+      { value: 'local_government_other', label: { ja: '地方自治体（環境部局以外）', en: 'Local government (other department)' } },
+      { value: 'private_company', label: { ja: '民間企業', en: 'Private company' } },
+      { value: 'other', label: { ja: 'その他', en: 'Other' } },
     ],
   },
   {
@@ -237,6 +254,7 @@ export function buildSurveyPayload(answers) {
       .map(({ id }) => [id, answers[id]])),
     research_focus: [
       'participant_age_and_play_count',
+      'participant_affiliation',
       'prior_climate_adaptation_knowledge',
       'prior_basin_flood_management_knowledge',
       'understood_policy_effects',

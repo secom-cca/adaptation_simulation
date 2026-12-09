@@ -12,6 +12,15 @@
     var(--color-bg);
 }
 
+@media (max-width: 900px) {
+  .page {
+    min-height: 0;
+    height: 100dvh;
+    align-items: safe center;
+    overflow: hidden auto;
+  }
+}
+
 .card {
   width: min(560px, 100%);
   padding: 40px 36px 32px;

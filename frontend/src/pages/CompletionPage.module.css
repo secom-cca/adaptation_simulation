@@ -1,10 +1,11 @@
 .page {
   min-height: 100dvh;
+  height: 100dvh;
   position: relative;
   isolation: isolate;
   overflow: hidden auto;
   display: grid;
-  place-items: center;
+  place-items: safe center;
   padding: clamp(24px, 6vh, 64px) 20px;
   background:
     radial-gradient(circle at 50% 42%, rgba(255, 220, 135, 0.22), transparent 27%),

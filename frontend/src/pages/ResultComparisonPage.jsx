@@ -27,7 +27,7 @@ function displayValue(metric, value, lang) {
   return metric.key === 'flood' ? (lang === 'ja' ? `${Math.round(number).toLocaleString()} 円` : `¥${Math.round(number).toLocaleString('en-US')}`) : round1(number).toLocaleString()
 }
 
-export default function ResultComparisonPage({ sim, onSelectResultPage }) {
+export default function ResultComparisonPage({ sim, onSelectResultPage, onOpenSurvey }) {
   const { t, lang } = useTranslation()
   const { history = [], currentClimateHistory = [], policyHistory = [], userName, rcpValue } = sim.gameState
   const [sort, setSort] = useState({ key: 'flood', direction: 'asc' })
@@ -103,7 +103,7 @@ export default function ResultComparisonPage({ sim, onSelectResultPage }) {
     return sort.direction === 'asc' ? '↑' : '↓'
   }
 
-  return <div className={s.page}><ResultTabs active="comparison" onSelect={onSelectResultPage} /><div className={s.content}>
+  return <div className={s.page}><ResultTabs active="comparison" onSelect={onSelectResultPage} onOpenSurvey={onOpenSurvey} /><div className={s.content}>
     <div className={s.header}><div><div className={s.kicker}>RESULTS</div><h1>{lang === 'ja' ? '参加者結果' : 'Participant Results'}</h1><p>{lang === 'ja' ? `${scenarioLabel}を選んだ参加者だけを対象に、2100年の3項目を一覧表示します。項目名で並び替え、参加者の行を押すとメトロマップが開きます。` : `This table shows the three 2100 outcomes for participants who selected ${scenarioLabel}. Sort by a metric or select a participant to open their pathway map.`}</p></div></div>
     {loading && <div className={s.notice}>{t('comparison.loading')}</div>}{error && <div className={s.notice}>{t('comparison.error')}</div>}
     <div className={s.groupCard}><div className={s.sectionTitle}>{lang === 'ja' ? '2100年の結果' : 'Results in 2100'}</div><div className={s.participantTable}>

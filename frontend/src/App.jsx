@@ -59,9 +59,9 @@ export default function App() {
       />
     )
   }
-  if (phase === 'final_detail') page = <FinalDetailPage sim={sim} onBack={sim.backFromFinalDetails} onSelectResultPage={sim.openResultPage} />
-  if (phase === 'scenario_exploration') page = <ScenarioExplorationPage sim={sim} onBack={sim.backFromScenarioExploration} onSelectResultPage={sim.openResultPage} />
-  if (phase === 'comparison')  page = <ResultComparisonPage sim={sim} onBack={sim.backToEnding} onSelectResultPage={sim.openResultPage} />
+  if (phase === 'final_detail') page = <FinalDetailPage sim={sim} onSelectResultPage={sim.openResultPage} onOpenSurvey={sim.openSurvey} />
+  if (phase === 'scenario_exploration') page = <ScenarioExplorationPage sim={sim} onSelectResultPage={sim.openResultPage} onOpenSurvey={sim.openSurvey} />
+  if (phase === 'comparison') page = <ResultComparisonPage sim={sim} onSelectResultPage={sim.openResultPage} onOpenSurvey={sim.openSurvey} />
 
   return (
     <>

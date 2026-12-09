@@ -62,7 +62,8 @@
 }
 
 @media (max-width: 680px) {
-  .bar { justify-content: flex-start; padding-inline: 10px; }
-  .tabs { flex: 1; min-width: 0; justify-content: flex-start; }
-  .tab { padding-inline: 10px; }
+  .bar { flex-wrap: wrap; justify-content: flex-start; gap: 5px 8px; padding-inline: 10px; }
+  .tabs { flex: 1 1 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tab { padding: 6px; min-height: 36px; white-space: normal; }
+  .lang, .finish { min-height: 40px; }
 }

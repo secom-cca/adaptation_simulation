@@ -375,7 +375,8 @@
 }
 
 @media (max-width: 760px) {
-  .page { padding: 28px 14px 48px; }
+  .page { min-height: 0; height: 100dvh; padding-bottom: 48px; overflow: hidden auto; }
+  .content { width: calc(100% - 24px); }
   .header { flex-direction: column; }
   .backBtn { width: 100%; }
   .summaryGrid { grid-template-columns: 1fr; }

@@ -251,8 +251,8 @@
   }
 }
 
-@media (max-width: 680px) {
-  .page { height: 100dvh; padding: 12px; overflow-y: auto; }
+@media (max-width: 680px), (max-height: 600px) and (pointer: coarse) {
+  .page { align-items: flex-start; padding: 12px; overflow: hidden auto; }
   .card { width: 100%; height: auto; min-height: calc(100dvh - 24px); }
   .eventImage { height: clamp(190px, 34dvh, 300px); }
   .content { padding: 20px; }

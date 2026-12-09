@@ -16,10 +16,12 @@
 .topBar {
   width: min(720px, 100%);
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: 8px;
   margin-bottom: 10px;
 }
 
+.backBtn,
 .skipBtn {
   border: 1px solid var(--color-border);
   background: white;
@@ -32,11 +34,13 @@
   cursor: pointer;
 }
 
+.backBtn:hover,
 .skipBtn:hover {
   background: rgba(61, 107, 143, 0.06);
   color: var(--color-text-primary);
 }
 
+.backBtn:disabled,
 .skipBtn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -339,9 +343,23 @@
 }
 
 @media (max-width: 640px) {
+  .page {
+    height: 100dvh;
+    max-height: none;
+    padding-top: 16px;
+  }
+
+  .backBtn,
+  .skipBtn {
+    min-height: 44px;
+    padding-inline: 10px;
+  }
+
   .card {
     padding: 20px 16px;
   }
+
+  .textarea { font-size: 16px; }
 
   .likertScale {
     gap: 4px;

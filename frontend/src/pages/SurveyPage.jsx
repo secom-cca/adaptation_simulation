@@ -27,7 +27,12 @@ export default function SurveyPage({
   const [error, setError] = useState('')
   const [skipConfirmOpen, setSkipConfirmOpen] = useState(false)
 
+  const backLabel = lang === 'ja' ? '結果画面に戻る' : 'Back to results'
   const complete = useMemo(() => isSurveyComplete(answers), [answers])
+
+  function goBack() {
+    onCancel?.(answers)
+  }
 
   function setSingle(id, value) {
     setAnswers(prev => ({ ...prev, [id]: value }))
@@ -60,6 +65,9 @@ export default function SurveyPage({
   return (
     <div className={s.page}>
       <div className={s.topBar}>
+        <button type="button" className={s.backBtn} onClick={goBack} disabled={exportSaving}>
+          {backLabel}
+        </button>
         <button
           type="button"
           className={s.skipBtn}
@@ -166,8 +174,8 @@ export default function SurveyPage({
         {error && <p className={s.error}>{error}</p>}
 
         <div className={s.actions}>
-          <button type="button" className={s.secondary} onClick={onCancel} disabled={exportSaving}>
-            {lang === 'ja' ? '結果画面に戻る' : 'Back to results'}
+          <button type="button" className={s.secondary} onClick={goBack} disabled={exportSaving}>
+            {backLabel}
           </button>
         </div>
 

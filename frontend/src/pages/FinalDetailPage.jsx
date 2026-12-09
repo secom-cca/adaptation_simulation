@@ -5,7 +5,7 @@ import s from './FinalDetailPage.module.css'
 import ResultTabs from '../components/ResultTabs/ResultTabs.jsx'
 import { useTranslation } from '../contexts/LanguageContext.jsx'
 
-export default function FinalDetailPage({ sim, onSelectResultPage }) {
+export default function FinalDetailPage({ sim, onSelectResultPage, onOpenSurvey }) {
   const { lang } = useTranslation()
   const {
     history = [],
@@ -25,7 +25,7 @@ export default function FinalDetailPage({ sim, onSelectResultPage }) {
 
   return (
     <div className={s.page}>
-      <ResultTabs active="final_detail" onSelect={onSelectResultPage} />
+      <ResultTabs active="final_detail" onSelect={onSelectResultPage} onOpenSurvey={onOpenSurvey} />
       <header className={s.header}>
         <div>
           <span className={s.eyebrow}>2026–2100</span>

@@ -61,6 +61,11 @@
   min-height: 0;
 }
 
+@media (max-width: 1100px), (max-height: 720px) {
+  .page { height: 100dvh; overflow: hidden auto; }
+  .detailArea { flex: 1 0 auto; }
+}
+
 @media (max-width: 700px) {
   .header { align-items: flex-start; }
   .header p { display: none; }

@@ -12,7 +12,7 @@
 
 .card {
   width: min(560px, 100%);
-  max-height: min(90vh, 720px);
+  max-height: min(calc(100dvh - 40px), 720px);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   background: var(--color-surface);
@@ -204,4 +204,9 @@
   font-size: 13px;
   line-height: 1.5;
   color: var(--color-text-secondary);
+}
+
+@media (max-width: 640px) {
+  .card { padding: 20px 16px; }
+  .textarea { font-size: 16px; }
 }

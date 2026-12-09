@@ -250,7 +250,7 @@ function ThreeDOutcomeChart({ points, player, ranges, lang }) {
   )
 }
 
-export default function ScenarioExplorationPage({ sim, onSelectResultPage }) {
+export default function ScenarioExplorationPage({ sim, onSelectResultPage, onOpenSurvey }) {
   const { lang } = useTranslation()
   const { history = [], mode = 'team', rcpValue = 4.5, modelOverrides } = sim.gameState
   const [data, setData] = useState(null)
@@ -320,7 +320,7 @@ export default function ScenarioExplorationPage({ sim, onSelectResultPage }) {
 
   return (
     <main className={s.page}>
-      <ResultTabs active="scenario_exploration" onSelect={onSelectResultPage} />
+      <ResultTabs active="scenario_exploration" onSelect={onSelectResultPage} onOpenSurvey={onOpenSurvey} />
       <div className={s.content}>
         <div className={s.headerRow}>
           <div>
