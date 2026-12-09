@@ -165,7 +165,7 @@ const T = {
     'audio.unmute': 'Play music and sound effects',
   },
   ja: {
-    'entry.subtitle': '2026年から2100年までの気候適応政策を選んでください。',
+    'entry.subtitle': '2100年までの気候変動に適応する政策を考えてみましょう！',
     'entry.username': 'ユーザー名',
     'entry.username.ph': 'あなたの名前',
     'entry.team': 'チーム名（任意）',
