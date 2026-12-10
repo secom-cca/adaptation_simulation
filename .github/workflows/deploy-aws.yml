@@ -20,7 +20,6 @@ env:
   ECR_REPOSITORY: adaptation-web
   ECS_CLUSTER: adaptation
   ECS_SERVICE: adaptation-web
-  ECS_TASK_DEFINITION: adaptation-web
   CONTAINER_NAME: web
 
 jobs:
@@ -65,9 +64,15 @@ jobs:
         env:
           IMAGE_URI: ${{ steps.image.outputs.uri }}
         run: |
+          current_task_definition_arn="$(aws ecs describe-services \
+            --region "$AWS_REGION" \
+            --cluster "$ECS_CLUSTER" \
+            --services "$ECS_SERVICE" \
+            --query 'services[0].taskDefinition' \
+            --output text)"
           aws ecs describe-task-definition \
             --region "$AWS_REGION" \
-            --task-definition "$ECS_TASK_DEFINITION" \
+            --task-definition "$current_task_definition_arn" \
             --query taskDefinition \
             > "$RUNNER_TEMP/current-task-definition.json"
 

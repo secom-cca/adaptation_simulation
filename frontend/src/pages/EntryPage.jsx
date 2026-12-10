@@ -174,13 +174,23 @@ export default function EntryPage({ onStart, onEthicsEvent }) {
           </button>
         </div>
 
-        <button
-          className={s.startBtn}
-          onClick={handleStart}
-          disabled={!canStart}
-        >
-          {t('entry.start')}
-        </button>
+        <div className={s.actions}>
+          <button
+            className={s.startBtn}
+            onClick={handleStart}
+            disabled={!canStart}
+          >
+            {t('entry.start')}
+          </button>
+          <a
+            className={s.projectLink}
+            href="https://secom-cca.github.io/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t('entry.projectSite')} <span aria-hidden="true">↗</span>
+          </a>
+        </div>
       </div>
 
       {detailOpen && (

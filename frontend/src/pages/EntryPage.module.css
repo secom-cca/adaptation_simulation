@@ -200,6 +200,12 @@
   opacity: 0.8;
 }
 
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .startBtn {
   padding: 14px;
   background: var(--color-accent);
@@ -213,6 +219,20 @@
 }
 .startBtn:disabled { opacity: 0.4; cursor: not-allowed; }
 .startBtn:not(:disabled):hover { opacity: 0.88; }
+
+.projectLink {
+  align-self: center;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.projectLink:hover,
+.projectLink:focus-visible {
+  color: var(--color-accent);
+}
 
 .modalOverlay {
   position: fixed;
