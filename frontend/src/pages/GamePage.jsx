@@ -402,14 +402,14 @@ export default function GamePage({ sim }) {
                   <button
                     type="button"
                     className={s.expandableImage}
-                    aria-label={lang === 'ja' ? '政策効果の比較表を拡大表示' : 'Expand the policy effects table'}
+                    aria-label={lang === 'ja' ? '政策効果の比較表を拡大表示' : 'Expand the policy impact comparison table'}
                     onClick={() => openLightbox({
                       diagram: 'policy_effects_table',
                       src: '/policy-effects-table.png',
-                      alt: lang === 'ja' ? '政策効果の比較表' : 'Policy effects comparison table',
+                      alt: lang === 'ja' ? '政策効果の比較表' : 'Policy impact comparison table',
                     })}
                   >
-                    <img src="/policy-effects-table.png" alt={lang === 'ja' ? '政策効果の比較表' : 'Policy effects comparison table'} />
+                    <img src="/policy-effects-table.png" alt={lang === 'ja' ? '政策効果の比較表' : 'Policy impact comparison table'} />
                   </button>
                 </section>
               )}
@@ -504,35 +504,35 @@ function IntroductionOverlay({ onDismiss, lang }) {
           INTRODUCTION
         </div>
         <h1 id="introduction-title" className={s.introReveal} style={{ '--intro-delay': '450ms' }}>
-          {en ? <>You are a <strong>policy maker</strong> for a region built around a major river.</> : <>あなたは、大きな河川を抱える地方自治体の<strong>政策決定者</strong>です。</>}
+          {en ? <>You are a <strong>policymaker</strong> for a local government in a major river basin.</> : <>あなたは、大きな河川を抱える地方自治体の<strong>政策決定者</strong>です。</>}
         </h1>
         <p className={`${s.introLead} ${s.introReveal}`} style={{ '--intro-delay': '1050ms' }}>
-          {en ? 'Choose policies that help the region adapt to a changing climate through 2100.' : '2100年までを見据え、変わりゆく気候に地域を適応させる政策を決めてください。'}
+          {en ? 'Choose policies to help your region adapt to climate change through 2100.' : '2100年までを見据え、変わりゆく気候に地域を適応させる政策を決めてください。'}
         </p>
         <p className={`${s.introTurn} ${s.introReveal}`} style={{ '--intro-delay': '1650ms' }}>
-          {en ? 'You can revise the policy mix every 25 years, for a total of three turns.' : '政策方針を見直せるのは25年ごと。全3ターンです。'}
+          {en ? 'You have three turns, with a chance to revise your policies every 25 years.' : '政策方針を見直せるのは25年ごと。全3ターンです。'}
         </p>
 
         <div className={s.introPriorities}>
           <div className={s.introReveal} style={{ '--intro-delay': '2250ms' }}>
             <span>01</span>
-            <p><strong>{en ? 'Protect against floods' : '洪水から守る'}</strong>{en ? 'Rainfall patterns are changing and extreme rainfall will increase. Limit flood damage.' : '降水パターンが変化し、極端な大雨が増えていきます。洪水被害を抑えてください。'}</p>
+            <p><strong>{en ? 'Protect against floods' : '洪水から守る'}</strong>{en ? 'Rainfall patterns are changing, and extreme rainfall events will become more frequent. Minimize flood damage.' : '降水パターンが変化し、極端な大雨が増えていきます。洪水被害を抑えてください。'}</p>
           </div>
           <div className={s.introReveal} style={{ '--intro-delay': '2950ms' }}>
             <span>02</span>
-            <p><strong>{en ? 'Support communities and agriculture' : '暮らしと農業を支える'}</strong>{en ? 'Protect crop production and maintain a region where residents can continue to live.' : '農業生産を守り、地域住民が暮らし続けられる環境を維持してください。'}</p>
+            <p><strong>{en ? 'Support communities and agriculture' : '暮らしと農業を支える'}</strong>{en ? 'Protect agricultural production and keep the region a livable place for its residents.' : '農業生産を守り、地域住民が暮らし続けられる環境を維持してください。'}</p>
           </div>
           <div className={s.introReveal} style={{ '--intro-delay': '3650ms' }}>
             <span>03</span>
-            <p><strong>{en ? 'Consider nature and cost' : '環境と負担を考える'}</strong>{en ? 'Minimize ecosystem damage and the burden that public spending places on residents.' : '生態系へのダメージと、公的出費による住民負担をできるだけ抑えてください。'}</p>
+            <p><strong>{en ? 'Protect nature and manage costs' : '環境と負担を考える'}</strong>{en ? 'Minimize harm to ecosystems and the financial burden of public spending on residents.' : '生態系へのダメージと、公的出費による住民負担をできるだけ抑えてください。'}</p>
           </div>
         </div>
 
         <p className={`${s.introFuture} ${s.introReveal}`} style={{ '--intro-delay': '4350ms' }}>
-          {en ? 'Think beyond the next 25 years and consider the generations that will live with your choices.' : '目の前の25年だけでなく、その先を生きる将来世代まで考えることがポイントです。'}
+          {en ? 'Think beyond the next 25 years and consider how your decisions will affect future generations.' : '目の前の25年だけでなく、その先を生きる将来世代まで考えることがポイントです。'}
         </p>
         <p className={`${s.introClosing} ${s.introReveal}`} style={{ '--intro-delay': '5000ms' }}>
-          {en ? 'Explore different combinations of policies.' : '施策の組み合わせを探ってみましょう。'}
+          {en ? 'Explore different policy combinations.' : '施策の組み合わせを探ってみましょう。'}
         </p>
         <button
           type="button"
