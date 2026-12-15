@@ -37,6 +37,16 @@ function mean(rows, key) {
   return rows.length ? rows.reduce((sum, row) => sum + (Number(row[key]) || 0), 0) / rows.length : 0
 }
 
+function formatChartValue(value, lang) {
+  if (lang === 'ja') return fmtY(value)
+  if (typeof value !== 'number') return value
+  const abs = Math.abs(value)
+  if (abs >= 1_000_000_000) return `${(value / 1_000_000_000).toFixed(1)}B`
+  if (abs >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`
+  if (abs >= 1_000) return `${(value / 1_000).toFixed(1)}K`
+  return value.toFixed(1)
+}
+
 function summarizePlayer(history) {
   const rows = history.slice(-25)
   return {
@@ -225,6 +235,7 @@ export default function TradeoffScatter({ history, sensitivityHistories = {}, po
   const yMetric = METRICS[yKey]
   const local = metric => lang === 'ja' ? metric.ja : metric.en
   const direction = metric => lang === 'ja' ? metric.betterJa : metric.betterEn
+  const formatValue = value => formatChartValue(value, lang)
   const xDomain = valueDomain(points, xKey, composite)
   const yDomain = valueDomain(points, yKey, composite)
 
@@ -256,10 +267,10 @@ export default function TradeoffScatter({ history, sensitivityHistories = {}, po
         <ResponsiveContainer width="100%" height="100%" onResize={(width, height) => setChartSize({ width, height })}>
           <ScatterChart margin={{ top: 12, right: 18, bottom: 34, left: 10 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.08)" />
-            <XAxis type="number" dataKey={xKey} tickFormatter={fmtY} tick={{ fontSize: 10 }} domain={xDomain} allowDataOverflow>
+            <XAxis type="number" dataKey={xKey} tickFormatter={formatValue} tick={{ fontSize: 10 }} domain={xDomain} allowDataOverflow>
               <Label value={local(xMetric)} position="insideBottom" offset={-22} style={{ fontSize: 10, fill: '#777' }} />
             </XAxis>
-            <YAxis type="number" dataKey={yKey} tickFormatter={fmtY} tick={{ fontSize: 10 }} width={66} domain={yDomain} allowDataOverflow>
+            <YAxis type="number" dataKey={yKey} tickFormatter={formatValue} tick={{ fontSize: 10 }} width={66} domain={yDomain} allowDataOverflow>
               <Label value={local(yMetric)} angle={-90} position="insideLeft" offset={18} style={{ fontSize: 10, fill: '#777' }} />
             </YAxis>
             <Tooltip cursor={{ strokeDasharray: '3 3' }} content={({ payload }) => {
@@ -267,12 +278,12 @@ export default function TradeoffScatter({ history, sensitivityHistories = {}, po
               if (!point) return null
               return <div className={s.scatterTooltip}>
                 <strong>{point.label}</strong>
-                <span>{local(xMetric)}: {fmtY(point[xKey])}</span>
-                <span>{local(yMetric)}: {fmtY(point[yKey])}</span>
+                <span>{local(xMetric)}: {formatValue(point[xKey])}</span>
+                <span>{local(yMetric)}: {formatValue(point[yKey])}</span>
                 {composite && <div className={s.scenarioValues}>
-                  <b>RCP1.9</b><span>{fmtY(point.scenario19[xKey])} / {fmtY(point.scenario19[yKey])}</span>
-                  <b>RCP4.5</b><span>{fmtY(point[xKey])} / {fmtY(point[yKey])}</span>
-                  <b>RCP8.5</b><span>{fmtY(point.scenario85[xKey])} / {fmtY(point.scenario85[yKey])}</span>
+                  <b>RCP1.9</b><span>{formatValue(point.scenario19[xKey])} / {formatValue(point.scenario19[yKey])}</span>
+                  <b>RCP4.5</b><span>{formatValue(point[xKey])} / {formatValue(point[yKey])}</span>
+                  <b>RCP8.5</b><span>{formatValue(point.scenario85[xKey])} / {formatValue(point.scenario85[yKey])}</span>
                 </div>}
                 <InvestmentDetails allocations={point.allocations} checkpoint={checkpoint} lang={lang} />
               </div>

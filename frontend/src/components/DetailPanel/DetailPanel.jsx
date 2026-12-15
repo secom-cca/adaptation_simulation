@@ -107,7 +107,7 @@ export default function DetailPanel({
               {lang === 'ja' ? '推移' : 'Trends'}
             </button>
             <button type="button" role="tab" aria-selected={chartView === 'tradeoff'} className={chartView === 'tradeoff' ? s.chartTabActive : ''} onClick={() => setChartView('tradeoff')}>
-              {lang === 'ja' ? '選択肢比較' : 'Choice map'}
+              {lang === 'ja' ? '選択肢比較' : 'Plots'}
             </button>
           </div>
         </div>
