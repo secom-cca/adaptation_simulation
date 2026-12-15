@@ -103,32 +103,36 @@ def summarize(rows):
 
 
 def generate():
-    params = {**DEFAULT_PARAMS, **rcp_climate_params[4.5]}
-    result = {"modelProfile": "standard", "climateScenario": 4.5, "strategies": []}
+    climate_scenarios = (1.9, 4.5, 8.5)
+    result = {"modelProfile": "standard", "climateScenarios": climate_scenarios, "strategies": []}
     for key, label_ja, label_en, color, template in base_strategies():
-        state = {**INITIAL_VALUES, "planting_history": {}, "events_state": {}}
-        periods = {}
-        allocations = {}
-        paddy_mana_used = 0
-        previous_rows = []
-        for start in (2026, 2051, 2076):
-            if previous_rows:
-                state["last_25y_avg_flood_damage_jpy"] = sum(float(row["Flood Damage JPY"]) for row in previous_rows) / len(previous_rows)
-            available = calculate_budget_components(start, state, params)["available_budget_mana"]
-            budget = max(0, int(available + 0.5))
-            allocation = fit_to_budget(template, budget, state, paddy_mana_used)
-            paddy_mana_used += allocation["paddy_dam_construction_cost"]
-            rows = []
-            for year in range(start, start + 25):
-                state, output = simulate_year(year, state, allocation, params, fixed_seed=True)
-                rows.append(output)
-            checkpoint = str(start + 24)
-            periods[checkpoint] = summarize(rows)
-            allocations[checkpoint] = allocation
-            previous_rows = rows
+        scenarios = {}
+        for rcp in climate_scenarios:
+            params = {**DEFAULT_PARAMS, **rcp_climate_params[rcp]}
+            state = {**INITIAL_VALUES, "planting_history": {}, "events_state": {}}
+            periods = {}
+            allocations = {}
+            paddy_mana_used = 0
+            previous_rows = []
+            for start in (2026, 2051, 2076):
+                if previous_rows:
+                    state["last_25y_avg_flood_damage_jpy"] = sum(float(row["Flood Damage JPY"]) for row in previous_rows) / len(previous_rows)
+                available = calculate_budget_components(start, state, params)["available_budget_mana"]
+                budget = max(0, int(available + 0.5))
+                allocation = fit_to_budget(template, budget, state, paddy_mana_used)
+                paddy_mana_used += allocation["paddy_dam_construction_cost"]
+                rows = []
+                for year in range(start, start + 25):
+                    state, output = simulate_year(year, state, allocation, params, fixed_seed=True)
+                    rows.append(output)
+                checkpoint = str(start + 24)
+                periods[checkpoint] = summarize(rows)
+                allocations[checkpoint] = allocation
+                previous_rows = rows
+            scenarios[str(rcp)] = {"allocations": allocations, "periods": periods}
         result["strategies"].append({
             "key": key, "labelJa": label_ja, "labelEn": label_en,
-            "color": color, "allocations": allocations, "periods": periods,
+            "color": color, "scenarios": scenarios,
         })
     result["strategyCount"] = len(result["strategies"])
     return result

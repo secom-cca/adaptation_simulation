@@ -132,7 +132,7 @@ export default function DetailPanel({
           </section>
         </div>}
         {chartView === 'tradeoff' && (
-          <TradeoffScatter history={history} policyHistory={policyHistory} year={year} rcpValue={rcpValue} lang={lang} />
+          <TradeoffScatter history={history} sensitivityHistories={sensitivityHistories} policyHistory={policyHistory} year={year} rcpValue={rcpValue} lang={lang} />
         )}
       </div>
 
