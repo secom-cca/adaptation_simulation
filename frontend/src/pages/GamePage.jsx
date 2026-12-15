@@ -419,6 +419,7 @@ export default function GamePage({ sim }) {
         {view === 'detail' && (
           <DetailPanel
             history={history}
+            policyHistory={policyHistory}
             sensitivityHistories={sensitivityHistories}
             currentValues={currentValues}
             cycle={cycle}

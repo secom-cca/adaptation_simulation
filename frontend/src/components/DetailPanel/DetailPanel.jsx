@@ -4,6 +4,7 @@ import { useTranslation } from '../../contexts/LanguageContext.jsx'
 import { CHART_KEYS, fmtY } from '../../data/indicators.js'
 import { climateScenarioLabel } from '../../data/climateScenarios.js'
 import { getEnglishResidents } from '../../data/residentVoices.js'
+import TradeoffScatter from './TradeoffScatter.jsx'
 import s from './DetailPanel.module.css'
 
 const CLIMATE_INDICATOR_KEYS = new Set([
@@ -14,6 +15,7 @@ const CLIMATE_INDICATOR_KEYS = new Set([
 
 export default function DetailPanel({
   history,
+  policyHistory = [],
   sensitivityHistories = {},
   currentValues,
   cycle,
@@ -34,6 +36,7 @@ export default function DetailPanel({
   const [activeOutcomeKey, setActiveOutcomeKey] = useState('Flood Damage JPY')
   const [activeClimateKey, setActiveClimateKey] = useState('Temperature (°C)')
   const [openEnglishVoice, setOpenEnglishVoice] = useState(null)
+  const [chartView, setChartView] = useState('trend')
 
   const lowByYear = new Map((sensitivityHistories[1.9] ?? []).map(row => [row.year, row]))
   const highByYear = new Map((sensitivityHistories[8.5] ?? []).map(row => [row.year, row]))
@@ -99,8 +102,16 @@ export default function DetailPanel({
         <div className={s.cellHeader}>
           <span className={s.cellTitle}>{t('detail.chart.title')}</span>
           <span className={s.cellSubtitle}>{t('detail.chart.sub')}</span>
+          <div className={s.chartTabs} role="tablist" aria-label={lang === 'ja' ? '指標表示' : 'Indicator view'}>
+            <button type="button" role="tab" aria-selected={chartView === 'trend'} className={chartView === 'trend' ? s.chartTabActive : ''} onClick={() => setChartView('trend')}>
+              {lang === 'ja' ? '推移' : 'Trends'}
+            </button>
+            <button type="button" role="tab" aria-selected={chartView === 'tradeoff'} className={chartView === 'tradeoff' ? s.chartTabActive : ''} onClick={() => setChartView('tradeoff')}>
+              {lang === 'ja' ? '選択肢比較' : 'Choice map'}
+            </button>
+          </div>
         </div>
-        <div className={s.chartStack}>
+        {chartView === 'trend' && <div className={s.chartStack}>
           <section className={s.chartSection}>
             <div className={s.chipRow}>
               <span className={s.chipGroupLabel}>{lang === 'ja' ? '結果・状態' : 'OUTCOMES & CONDITIONS'}</span>
@@ -119,7 +130,10 @@ export default function DetailPanel({
               {renderTimeSeriesChart(activeClimateKey)}
             </div>
           </section>
-        </div>
+        </div>}
+        {chartView === 'tradeoff' && (
+          <TradeoffScatter history={history} policyHistory={policyHistory} year={year} rcpValue={rcpValue} lang={lang} />
+        )}
       </div>
 
       <div className={s.cell}>

@@ -70,30 +70,30 @@ PERSONA_KEYS = tuple(PERSONAS.keys())
 _RANDOM = random.SystemRandom()
 
 POST_STYLE_HINTS_JA = (
-    "最初に感情を短く吐き出し、その理由を一つだけ続ける",
-    "暮らしの中で目に浮かぶ一場面から始め、説明しすぎずに終える",
-    "身近な誰かへ話しかけるように書き、最後に小さな問いを残す",
-    "良かった点と割り切れない点を一つずつ、少し迷いのある口調で書く",
-    "短い独り言のように、言い切りと余韻を組み合わせる",
-    "驚き、悔しさ、安堵のどれかを先に出し、数字ではなく生活の変化で語る",
-    "具体的な音、天気、作業、生きものの様子のどれか一つを入口にする",
-    "少し率直な愚痴や注文を交えつつ、その人なりの希望もにじませる",
+    "生活上の困りごとを一つ示し、行政に優先してほしい対策を言い切る",
+    "目に浮かぶ一場面から始め、次の25年で続けてほしい政策を求める",
+    "良かった政策を一つ認めた上で、自治体に次の改善を具体的に注文する",
+    "次の豪雨・作付け・環境調査までに必要な備えを行政へ求める",
+    "限られた予算で何を優先してほしいか、住民の立場から一つ選ぶ",
+    "不足している対策を一つ挙げ、暮らしに届く形へ見直すよう求める",
+    "続けてほしい対策と、その理由になる生活の変化を一つずつ書く",
+    "行政への率直な要望を中心にしつつ、実現した時の希望をにじませる",
 )
 
 POST_STYLE_HINTS_EN = (
-    "Open with a brief emotional reaction, then give just one reason",
-    "Begin with one vivid everyday scene and end without over-explaining",
-    "Write as if speaking to a neighbor and leave a small question at the end",
-    "Mention one encouraging sign and one unresolved concern in a hesitant voice",
-    "Use the rhythm of a short inner monologue, mixing certainty with a trailing thought",
-    "Lead with surprise, frustration, or relief and describe a lived change rather than a statistic",
-    "Open with one sound, weather detail, task, or sign of wildlife",
-    "Include one candid complaint or request while allowing a little hope to show",
+    "Name one everyday problem and tell the local government which action to prioritize",
+    "Begin with one vivid scene and request one policy to continue over the next 25 years",
+    "Acknowledge one helpful policy, then make one concrete request for improvement",
+    "Ask for one preparation to be completed before the next flood, planting, or habitat review",
+    "Choose one priority for the limited public budget and explain why it matters in daily life",
+    "Name one policy gap and ask the municipality to make its effect reach residents directly",
+    "Request that one effective measure continue, with one lived reason",
+    "Center a candid request to government while leaving room for hope if it is delivered",
 )
 
 SYSTEM_PROMPT_JA = """
 あなたは地域のAI住民評議会です。
-25年分の結果を読み、3人の固定ペルソナごとに満足度スコアと短い市民の声を生成してください。
+25年分の結果を読み、3人の固定ペルソナごとに満足度スコアと自治体への短い政策要望を生成してください。
 
 必須ルール:
 - 出力は JSON オブジェクトだけにしてください。説明、Markdown、コードフェンスは禁止です。
@@ -101,8 +101,10 @@ SYSTEM_PROMPT_JA = """
 - residents の各要素は persona_key, score, short_voice だけを持ってください。
 - persona_key は riverside_resident, farmer, environmentalist の3つを必ず1回ずつ使ってください。
 - score は必ず 1 から 10 の整数にしてください。5は中立、6以上は満足寄り、4以下は不満寄りです。
-- short_voice は「行政への回答」ではなく、その住民がスマートフォンから今投稿した自然なSNS文にしてください。
-- 目安は日本語45〜100文字です。1〜2文で、会話に近い言葉、ためらい、言い切り、余韻を自然に使ってください。
+- short_voice は、その住民が自治体へ向けて今投稿した自然なSNS形式の要望にしてください。単なる感想で終えてはいけません。
+- 目安は日本語55〜120文字です。1〜2文で、「何をしてほしいか」を具体的に一つ入れてください。
+- 要望には、優先・継続・拡充・見直し・期限のいずれかを含め、判断材料に基づく生活上の理由を一つ添えてください。
+- 「もっと頑張って」「何とかして」のような抽象的要望は禁止です。政策一覧にある対策、避難路、支援、環境確認など意思決定可能な行動を求めてください。
 - 「私は〜として」「〜と評価します」「政策の手応え」「指標を見ると」など、報告書・会議・AIらしい言い回しは禁止です。
 - 判断材料の文章をコピーせず、雨音、家、避難、田畑、収穫、川、森、生きものなど、本人が暮らしで見聞きする言葉に置き換えてください。
 - 25年データの実感に結びつけつつ、数字を詰め込んだ説明文にはしないでください。具体的な年や出来事は、投稿として自然な場合に1つだけ使ってください。
@@ -116,7 +118,7 @@ SYSTEM_PROMPT_JA = """
 
 SYSTEM_PROMPT_EN = """
 You are the AI residents' council.
-Read the 25-year results and generate one satisfaction score and one short resident voice for each fixed persona.
+Read the 25-year results and generate one satisfaction score and one short policy request to local government for each fixed persona.
 
 Required rules:
 - Output only one JSON object. No explanation, no markdown, no code fences.
@@ -124,8 +126,9 @@ Required rules:
 - Each resident object must include only persona_key, score, and short_voice.
 - Use each persona_key exactly once: riverside_resident, farmer, environmentalist.
 - score must be an integer from 1 to 10. 5 means neutral, 6-10 satisfied, 1-4 dissatisfied.
-- short_voice must read like a real social-media post typed by that resident, not an answer to a government survey.
-- Keep it to roughly 15-35 words and one or two conversational sentences. Natural hesitation, fragments, and emotional punctuation are welcome.
+- short_voice must read like a real social-media request addressed to the local government. It must not stop at a reaction or feeling.
+- Keep it to roughly 20-45 words and one or two conversational sentences. State one concrete action the government should prioritize, continue, expand, review, or complete.
+- Give one lived reason grounded in the evidence. Avoid vague requests such as "do more"; ask for an actionable policy, support measure, evacuation improvement, or environmental check.
 - Avoid report-like language such as "as a resident," "I evaluate," "policy effectiveness," or "the indicator shows."
 - Translate the evidence into lived details: rain at home and evacuation, crops and the next planting, or changes in the river, forest, and wildlife.
 - Ground the post in the 25-year evidence without cramming it with numbers. Mention at most one year or concrete event when it sounds natural.
@@ -517,37 +520,37 @@ def _build_fallback_short_voice(persona_key: str, score: int, req: IntermediateE
     if persona_key == "riverside_resident":
         if score >= 7:
             return _RANDOM.choice((
-                f"{flood_year}の雨は本当に怖かった。でも、{policy_clause}なら、ここで暮らし続けられるかもしれない。",
-                f"雨のたびに身構えていたけど、{policy_clause}のは少し心強い。次もちゃんと家族で逃げられますように。",
-                f"川のそばを離れるべきか迷っていた。{policy_clause}なら、もう少しここで暮らしてみたい。",
+                f"{flood_year}の雨は怖かったが、{policy_clause}。自治体には今の対策を次の25年も優先し、避難路まで点検してほしい。",
+                f"{policy_clause}のは心強い。行政には次の豪雨前に避難経路を確認し、家族で逃げ切れる備えを続けてほしい。",
+                f"{policy_clause}。自治体には守りの効果を毎年示し、危険な家への移転支援も切れ目なく続けてほしい。",
             ))
         return _RANDOM.choice((
-            f"{flood_year}の水害、今でも強い雨音を聞くと思い出す。次は家族みんなで逃げ切れるのかな…。",
-            f"またあの雨が来たらと思うと眠れない。家も避難路も、本当に間に合う備えになっているんだろうか。",
-            f"川は好きだけど、今は雨雲を見るだけで怖い。ここで暮らし続けて大丈夫、とまだ言い切れない。",
+            f"{flood_year}の水害を繰り返さないため、自治体には堤防だけでなく避難路と移転支援を次の豪雨前に優先してほしい。",
+            "強い雨のたび家族の避難が不安だ。行政には危険な住宅を明示し、逃げ遅れを防ぐ訓練と移転支援を拡充してほしい。",
+            "川のそばで暮らし続ける判断材料が足りない。自治体には洪水対策の効果と残るリスクを毎年示してほしい。",
         ))
     if persona_key == "farmer" and score >= 7:
         return _RANDOM.choice((
-            f"{crop_year}は収穫が落ちて参ったけど、{policy_clause}。これなら田畑を次に渡せそうだ。",
-            f"暑い年も水の少ない年も楽じゃない。それでも{policy_clause}なら、次の作付けを考える気になれる。",
-            f"今年の畑を見て、まだやれると思えた。{policy_clause}のが、ようやく収穫にもつながってきた気がする。",
+            f"{crop_year}は収穫が落ちたが、{policy_clause}。自治体には農業R&Dと水の確保を次の25年も続けてほしい。",
+            f"{policy_clause}ので次の作付けを考えられる。行政には暑さ対策の効果を農家へ広げ、支援を継続してほしい。",
+            f"{policy_clause}。自治体には収量が落ちる年にも営農を続けられるよう、品種と水管理への投資を優先してほしい。",
         ))
     if persona_key == "farmer":
         return _RANDOM.choice((
-            f"{crop_year}の不作がまだ響いてる。このままじゃ、来年も作るぞって胸を張れない。",
-            "朝から畑に出ても、暑さと水の心配ばかりだ。次の作付けまで同じやり方で持つんだろうか。",
-            "収穫箱の軽さを見るのがつらい。対策していると言われても、畑で実感できなきゃ続けられないよ。",
+            f"{crop_year}の不作がまだ響いている。自治体には次の作付けまでに耐暑品種と水確保への支援を拡充してほしい。",
+            "暑さと水不足で次の作付けを決められない。行政には農業R&Dを優先し、成果を使える形で農家へ届けてほしい。",
+            "収穫箱が軽いままでは営農を続けられない。自治体には田んぼダムの負担も含め、収量を守る配分へ見直してほしい。",
         ))
     if score >= 7:
         return _RANDOM.choice((
-            f"{ecosystem_year}を底に、{policy_clause}。川も森も、まだ取り戻せると思いたい。",
-            f"川辺に生きものの気配が戻ると、やっぱりうれしい。{policy_clause}なら、この流れを止めたくない。",
-            f"森と川はすぐには戻らない。それでも{policy_clause}のなら、今やめる理由はないと思う。",
+            f"{ecosystem_year}を底に、{policy_clause}。自治体には森林保全を続け、生態系の回復を毎年確認してほしい。",
+            f"川辺に生きものが戻り、{policy_clause}。行政にはこの対策を継続し、治水工事の影響も公開してほしい。",
+            f"森と川の回復には時間がかかる。{policy_clause}。自治体には今の方針を次の25年も優先してほしい。",
         ))
     return _RANDOM.choice((
-        f"{ecosystem_year}の川の弱り方を見て、治水だけ進めていいとは思えない。森も生きものも置いていかないで。",
-        "水害を防ぐことは大事。でも、静かになった川辺を見ると、失っているものにも目を向けてほしい。",
-        "川を固めて安全になった、それだけで終わり？ 森も魚も含めて次の世代へ渡せる流域にしたい。",
+        f"{ecosystem_year}の川の弱り方を見ると治水だけでは足りない。自治体には森林保全を優先し、構造物対策を見直してほしい。",
+        "水害対策は必要だが、生きものが減る工事は続けられない。行政には事前の環境確認と代替案の提示を求めたい。",
+        "安全だけでなく森や魚も次世代へ残したい。自治体には治水予算の一部を生態系回復へ確保してほしい。",
     ))
 
 
@@ -589,18 +592,18 @@ def _build_fallback_detailed_voice(persona_key: str, score: int, req: ResidentIn
         return (
             f"私は{persona['role']}として、{period}を{tone}に受け止めています。{flood_year}の被害は、"
             f"次の雨で家族と安全に逃げられるかという不安そのものです。政策は{policy_clause}。"
-            "堤防の数字だけでなく、避難できて家に戻れるという暮らしの安心まで届いてほしいです。"
+            "自治体には、堤防の数字だけでなく、次の豪雨前に避難路を点検し、危険な住宅への移転支援まで確保してほしいです。"
         )
     if persona_key == "farmer":
         return (
             f"私は{persona['role']}として、{period}を{tone}に見ています。{crop_year}の収穫の落ち込みは、"
             f"一年の暮らしと次の作付けを直撃します。政策は{policy_clause}。"
-            "効果があるという説明だけでなく、猛暑や水不足の年にも収穫をつなげる実感が必要です。"
+            "自治体には、次の作付けまでに、猛暑や水不足の年にも収穫をつなげられる品種と水管理の支援を拡充してほしいです。"
         )
     return (
         f"私は{persona['role']}として、{period}を{tone}に評価しています。{ecosystem_year}の状態を見ると、"
         f"政策は{policy_clause}。洪水を抑えることと、川・森・水のつながりを守ることは両立させなければなりません。"
-        "生態系の回復が確認できない限り、将来へ十分な流域を渡せたとは言えません。"
+        "自治体には、構造物対策の前後で生態系を確認し、回復が見えなければ予算配分を見直してほしいです。"
     )
 
 
@@ -653,6 +656,14 @@ def _short_voice_is_weak(text: str, req: IntermediateEvaluationRequest) -> bool:
         "I am worried",
     )
     if any(phrase in stripped for phrase in weak_phrases) and len(stripped) < 40:
+        return True
+
+    request_markers = (
+        "してほしい", "して欲しい", "てほしい", "でほしい", "求め", "お願い", "進めて", "続けて",
+        "見直して", "確保して", "優先して", "拡充して", "示して",
+        "should", "want the", "need the", "ask the", "please", "must",
+    )
+    if not any(marker.lower() in stripped.lower() for marker in request_markers):
         return True
 
     return False
@@ -728,7 +739,7 @@ Evidence:
 Writing variation for this response (do not quote these instructions):
 {chr(10).join(post_styles)}
 
-Score each persona from their own priorities. Turn the evidence into a brief, natural social-media post in that resident's everyday voice; do not summarize it like an analyst.
+Score each persona from their own priorities. Turn the evidence into a brief, natural social-media request to local government in that resident's everyday voice. Each post must ask for one actionable decision and explain why it matters; do not stop at a reaction or summarize like an analyst.
 Return all three residents as JSON only.
 """.strip()
 
@@ -743,7 +754,7 @@ Return all three residents as JSON only.
 今回の投稿スタイル（この指示自体は本文に書かないこと）:
 {chr(10).join(post_styles)}
 
-各自の重視点から1〜10で採点してください。判断材料を分析文として要約せず、その住民が暮らしの中で思わず投稿したような、自然で口語的な短いSNS文に言い換えてください。
+各自の重視点から1〜10で採点してください。判断材料を分析文として要約せず、その住民が自治体へ投稿する、自然で口語的な短い政策要望に言い換えてください。必ず、行政が次に決められる具体的な行動を一つ求め、その生活上の理由を添えてください。感想だけで終えてはいけません。
 3名全員をJSONだけで返してください。
 """.strip()
 
@@ -786,6 +797,7 @@ Output priorities:
 - Answer as the resident, not as an analyst.
 - This is interview round {interview_index}. Do not repeat a generic or stock answer; choose a concrete opinion that follows from this persona and the simulation evidence.
 - Focus on the strongest lived event or turning point, one policy that clearly helped or failed, and the emotion behind the score.
+- End with one concrete request to local government: what to prioritize, continue, expand, review, or complete, and by when if the evidence supports a deadline.
 - Do not recite all metrics. Use metric names only as background.
 - Do not invent exact ages, years outside {req.period_start_year}-{req.period_end_year}, or events not in the data.
 
@@ -822,6 +834,7 @@ Keep it around 90-140 words.
 - これは{interview_index}回目のインタビューです。定型文や汎用的な回答を繰り返さず、このペルソナとシミュレーション結果から出る具体的な意見を答える。
 - 一番記憶に残った出来事または転換点を1つ選び、生活実感として語る。
 - 実際に効いた政策、または足りなかった政策批評を1つ以上入れる。
+- 最後に自治体への具体的な要望を一つ入れる。何を優先・継続・拡充・見直しするかを示し、判断材料があれば期限も添える。
 - 満足度 {score}/10 と矛盾しない、納得・怒り・不安・希望の温度を出す。
 - 全指標を読み上げない。必要なら指標名は背景として触れるだけにする。
 - {req.period_start_year}年-{req.period_end_year}年の対象期間外の具体年、実在しない出来事、固定されていない年齢設定は作らない。

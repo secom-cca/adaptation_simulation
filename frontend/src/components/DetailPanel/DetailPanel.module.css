@@ -49,6 +49,32 @@
   color: var(--color-text-secondary);
 }
 
+.chartTabs {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--color-bg);
+}
+
+.chartTabs button {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chartTabs .chartTabActive {
+  background: var(--color-surface);
+  color: var(--color-accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10);
+}
+
 .badge {
   margin-left: auto;
   font-size: 9px;
@@ -137,6 +163,69 @@
   min-height: 0;
   padding: 2px 10px 6px;
 }
+
+.tradeoffPanel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px 9px;
+}
+
+.scatterControls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 9px;
+  flex-shrink: 0;
+}
+
+.scatterControls label { display: flex; align-items: center; gap: 6px; }
+.scatterControls label span { flex-shrink: 0; color: var(--color-text-secondary); font-size: 9px; font-weight: 700; }
+.scatterControls select {
+  width: 100%; min-width: 0; padding: 4px 6px;
+  border: 1px solid var(--color-border); border-radius: 6px;
+  background: var(--color-surface); color: var(--color-text-primary); font-size: 10px;
+}
+.scatterControls p {
+  grid-column: 1 / -1; margin: 0; color: var(--color-text-secondary); font-size: 9px; line-height: 1.35;
+}
+
+.scatterChartWrap { flex: 1; min-height: 150px; }
+.scatterTooltip {
+  display: flex; flex-direction: column; gap: 3px; max-width: 310px; max-height: min(360px, 70vh); padding: 8px 10px; overflow-y: auto;
+  border: 1px solid var(--color-border); border-radius: 8px;
+  background: rgba(255, 255, 255, 0.96); box-shadow: var(--shadow-card); font-size: 10px;
+}
+.scatterTooltip strong { color: var(--color-text-primary); }
+.scatterTooltip span { color: var(--color-text-secondary); }
+.scatterLegend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; flex-shrink: 0; }
+.scatterLegend strong { color: var(--color-text-primary); font-size: 9px; }
+.scatterLegend span { display: flex; align-items: center; gap: 4px; color: var(--color-text-secondary); font-size: 9px; }
+.scatterLegend i { width: 7px; height: 7px; border-radius: 50%; }
+.scatterLegend .colorScale i { width: 48px; border-radius: 4px; }
+.benchmarkNote { margin: 5px 0 0; color: var(--color-text-secondary); font-size: 8px; line-height: 1.35; text-align: center; }
+
+.investmentList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 5px;
+  padding-top: 6px;
+  border-top: 1px solid var(--color-border);
+}
+
+.investmentList > b { font-size: 10px; color: var(--color-text-primary); }
+.investmentList > small { color: var(--color-text-secondary); font-size: 8px; }
+.investmentRow {
+  display: grid;
+  grid-template-columns: minmax(112px, 1fr) auto;
+  gap: 1px 8px;
+  align-items: center;
+}
+.investmentRow > span { display: flex; align-items: center; gap: 4px; color: var(--color-text-primary); }
+.investmentRow i { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.investmentRow > strong { font-size: 9px; text-align: right; }
+.investmentRow > small { grid-column: 1 / -1; color: var(--color-text-secondary); font-size: 8px; }
 
 /* ── LLM cell ── */
 .llmBody {

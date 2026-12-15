@@ -9,6 +9,7 @@ export default function FinalDetailPage({ sim, onSelectResultPage, onOpenSurvey 
   const { lang } = useTranslation()
   const {
     history = [],
+    policyHistory = [],
     sensitivityHistories = {},
     currentValues,
     cycle,
@@ -30,12 +31,13 @@ export default function FinalDetailPage({ sim, onSelectResultPage, onOpenSurvey 
         <div>
           <span className={s.eyebrow}>2026–2100</span>
           <h1>{lang === 'ja' ? '最終結果の詳細' : 'Final Result Details'}</h1>
-          <p>{lang === 'ja' ? '75年間の推移と、最後の25年間に対する住民の反応を確認できます。' : 'Review 75 years of trends and resident reactions to the final 25-year period.'}</p>
+          <p>{lang === 'ja' ? '75年間の推移・選択肢比較と、最後の25年間に対する住民からの要望を確認できます。' : 'Review 75 years of trends, choice comparisons, and resident requests after the final 25-year period.'}</p>
         </div>
       </header>
       <main className={s.detailArea}>
         <DetailPanel
           history={history}
+          policyHistory={policyHistory}
           sensitivityHistories={sensitivityHistories}
           currentValues={currentValues}
           cycle={cycle}

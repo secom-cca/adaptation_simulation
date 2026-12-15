@@ -5,9 +5,9 @@ const ENGLISH_RESIDENTS = [
     handle: '@riverside_voice',
     avatar: '🏠',
     focus: 'Flood damage, evacuation, and homes at risk',
-    positive: 'I used to brace myself every time it rained. I feel a little safer now, and I hope we can all get out in time if the river rises again.',
-    concerned: 'When I hear heavy rain, I wonder whether my whole family could get out safely if the river floods.',
-    detail: 'What matters to me is whether we can evacuate safely and come back to a home we can still live in. We need a route we can count on when the river rises.',
+    positive: 'The flood measures are helping. The municipality should keep funding them and inspect every evacuation route before the next major storm.',
+    concerned: 'My family still lacks a reliable way out in heavy rain. The municipality should prioritize evacuation routes and relocation support before the next flood.',
+    detail: 'I want the municipality to publish the remaining household risk, fix evacuation gaps, and maintain relocation support. We need a route we can trust before the river rises again.',
   },
   {
     persona_key: 'farmer',
@@ -15,9 +15,9 @@ const ENGLISH_RESIDENTS = [
     handle: '@local_farmer',
     avatar: '🧑‍🌾',
     focus: 'Harvests, water, extreme heat, and keeping farms viable',
-    positive: 'Hot summers and water shortages are still hard on us. But I can see enough progress in the fields to think about what to plant next season.',
-    concerned: 'I need to see these measures make a difference in the fields if I’m going to keep farming through the heat and water shortages.',
-    detail: 'A poor harvest hits our household income and changes what we can afford to plant next season. I want to know we can bring in a crop even in a year with extreme heat or too little water.',
+    positive: 'The fields are responding, so the municipality should continue agricultural R&D and water support through the next planting cycle.',
+    concerned: 'Harvests remain too uncertain. The municipality should prioritize heat-tolerant crops and reliable water support before the next planting season.',
+    detail: 'A poor harvest changes what we can plant next year. I want the municipality to expand usable heat-adaptation support and secure water before the next planting decision.',
   },
   {
     persona_key: 'environmentalist',
@@ -25,9 +25,9 @@ const ENGLISH_RESIDENTS = [
     handle: '@river_ecology',
     avatar: '🌿',
     focus: 'Ecosystems, forests, water quality, and flood-control impacts',
-    positive: 'It’s good to see signs of life along the river again. The woods and the river take time to recover, and I hope we keep going.',
-    concerned: 'I want us to leave the next generation healthy forests and rivers as well as homes that are safe from flooding.',
-    detail: 'We need to reduce flooding and keep the river, forests, and water systems connected. I’ll look for signs that habitats are recovering over time.',
+    positive: 'Life is returning along the river. The municipality should continue forest restoration and publish habitat checks alongside flood-protection results.',
+    concerned: 'Flood safety cannot come at the cost of a dead river. The municipality should review structural works and reserve funding for ecosystem recovery.',
+    detail: 'I want the municipality to assess ecological impacts before structural works, fund forest and habitat recovery, and publish whether the river is actually recovering.',
   },
 ]
 
