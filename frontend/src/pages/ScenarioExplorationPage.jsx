@@ -14,6 +14,7 @@ import ResultTabs from '../components/ResultTabs/ResultTabs.jsx'
 import { useTranslation } from '../contexts/LanguageContext.jsx'
 import { POLICY_MANA_RULES } from '../data/budget.js'
 import { climateScenarioLabel } from '../data/climateScenarios.js'
+import DecisionPathwayMap from './DecisionPathwayPage.jsx'
 
 const PACKAGE_NAMES_EN = {
   '投資なし': 'No investment', '自然基盤重視': 'Nature-based', '堤防・移転重視': 'Levees and relocation',
@@ -93,7 +94,14 @@ function OutcomeRange({ title, metricKey, range, player, lang }) {
   )
 }
 
-function ScenarioPath({ scenario, labels, lang }) {
+function scenarioPolicyHistory(scenario) {
+  return (scenario?.policies ?? []).map((policy, index) => ({
+    year: 2026 + index * 25,
+    sliders: policy.allocations ?? {},
+  }))
+}
+
+function ScenarioPath({ scenario, labels, lang, showPathwayMap = false }) {
   if (!scenario) return null
   return (
     <div className={s.pathDetail}>
@@ -103,7 +111,11 @@ function ScenarioPath({ scenario, labels, lang }) {
         <span>{lang === 'ja' ? '生態系' : 'Ecosystem'}<strong>{formatMetric('ecosystem_level', scenario.ecosystem_level, lang)}</strong></span>
         <span>{lang === 'ja' ? '公的出費' : 'Public spending'}<strong>{formatOku(scenario.public_cost_jpy, 1, lang)}</strong></span>
       </div>
-      <div className={s.turnList}>
+      {showPathwayMap ? (
+        <div className={s.representativeMap}>
+          <DecisionPathwayMap policyHistory={scenarioPolicyHistory(scenario)} showHeading={false} />
+        </div>
+      ) : <div className={s.turnList}>
         {(scenario.policies ?? []).map(policy => (
           <div className={s.turnRow} key={policy.turn}>
             <strong>{lang === 'ja' ? `第${policy.turn}ターン` : `Turn ${policy.turn}`}</strong>
@@ -113,7 +125,7 @@ function ScenarioPath({ scenario, labels, lang }) {
             </div>
           </div>
         ))}
-      </div>
+      </div>}
     </div>
   )
 }
@@ -387,7 +399,7 @@ export default function ScenarioExplorationPage({ sim, onSelectResultPage, onOpe
                 {data.representatives.map(scenario => (
                   <article className={s.representativeCard} key={scenario.kind}>
                     <h3>{lang === 'ja' ? scenario.label : (REPRESENTATIVE_LABELS_EN[scenario.kind] ?? scenario.label)}</h3>
-                    <ScenarioPath scenario={scenario} labels={policyLabels} lang={lang} />
+                    <ScenarioPath scenario={scenario} labels={policyLabels} lang={lang} showPathwayMap />
                   </article>
                 ))}
               </div>

@@ -69,9 +69,10 @@
 .threeDParetoPoint { fill: #4a8c5c; stroke: rgba(255,255,255,.9); stroke-width: 1; }
 .threeDPlayerPoint { fill: #bf4545; stroke: white; stroke-width: 1.5; }
 
-.representativeGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.representativeGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .representativeCard { border: 1px solid rgba(84,103,120,.13); border-radius: 16px; padding: 15px; min-width: 0; }
 .representativeCard h3 { margin: 0 0 12px; font-size: 16px; color: var(--color-accent); }
+.representativeMap { min-width: 0; }
 .pathDetail { display: flex; flex-direction: column; gap: 13px; }
 .pathMetrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
 .pathMetrics span { padding: 8px; border-radius: 9px; background: rgba(61,107,143,.06); color: var(--color-text-secondary); font-size: 9px; }
@@ -86,7 +87,6 @@
 @media (max-width: 900px) {
   .page { min-height: 0; height: 100dvh; overflow: hidden auto; }
   .rangeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .representativeGrid { grid-template-columns: 1fr; }
   .pathMetrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 

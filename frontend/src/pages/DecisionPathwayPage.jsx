@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { useId, useMemo } from 'react'
 import { POLICY_MANA_RULES, POLICY_POINT_KEYS } from '../data/budget.js'
 import s from './DecisionPathwayPage.module.css'
 import { useTranslation } from '../contexts/LanguageContext.jsx'
@@ -36,6 +36,9 @@ function periodLabel(entry, index) {
 
 export default function DecisionPathwayMap({ policyHistory = [], userName = 'Guest', showHeading = true }) {
   const { t, lang } = useTranslation()
+  const mapId = useId().replaceAll(':', '')
+  const titleId = `pathway-title-${mapId}`
+  const descriptionId = `pathway-desc-${mapId}`
   const turns = useMemo(() => Array.from({ length: 3 }, (_, index) => policyHistory[index] ?? null), [policyHistory])
   const turnTotals = useMemo(
     () => turns.map(entry => POLICY_POINT_KEYS.reduce((sum, key) => sum + pointValue(entry, key), 0)),
@@ -53,9 +56,9 @@ export default function DecisionPathwayMap({ policyHistory = [], userName = 'Gue
             <div><span>{t('ending.pathway.eyebrow')}</span><h2>{t('ending.pathway.title').replace('{name}', userName || 'Guest')}</h2></div>
           </div>}
           <div className={s.mapScroller} tabIndex="0" aria-label={lang === 'ja' ? '政策経路図。横方向にスクロールできます' : 'Policy pathway map. Scroll horizontally to view.'}>
-            <svg className={s.map} viewBox={`0 0 ${MAP.width} ${MAP.height}`} role="img" aria-labelledby="pathway-title pathway-desc">
-              <title id="pathway-title">{lang === 'ja' ? '2026年から2100年までの政策投資メトロマップ' : 'Policy investment pathway map, 2026–2100'}</title>
-              <desc id="pathway-desc">{lang === 'ja' ? '6つの政策分野について、各期間の投資ポイントを路線の太さとして示しています。' : 'Line thickness shows investment points for each period across six policy areas.'}</desc>
+            <svg className={s.map} viewBox={`0 0 ${MAP.width} ${MAP.height}`} role="img" aria-labelledby={`${titleId} ${descriptionId}`}>
+              <title id={titleId}>{lang === 'ja' ? '2026年から2100年までの政策投資メトロマップ' : 'Policy investment pathway map, 2026–2100'}</title>
+              <desc id={descriptionId}>{lang === 'ja' ? '6つの政策分野について、各期間の投資ポイントを路線の太さとして示しています。' : 'Line thickness shows investment points for each period across six policy areas.'}</desc>
 
               <text x={MAP.labelX} y="28" className={s.svgCaption}>{t('ending.pathway.area')}</text>
               <text x="1259" y="28" textAnchor="middle" className={s.svgCaption}>{t('ending.pathway.total')}</text>
